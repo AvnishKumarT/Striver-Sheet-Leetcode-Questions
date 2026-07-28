@@ -851,7 +851,8 @@
               "youtube_url": "https://youtu.be/wvcQg43_V8U?t=2465",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/linear-search?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/linear-search?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 48,
@@ -862,7 +863,8 @@
               "youtube_url": "https://youtu.be/wvcQg43_V8U?t=2584",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/union-of-two-sorted-arrays?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/union-of-two-sorted-arrays?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/merge-sorted-array/description/",
+              "practice_url_source": "manual"
             },
             {
               "id": 44,
@@ -873,7 +875,8 @@
               "youtube_url": null,
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/find-missing-number?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/missing-number/description/",
+              "practice_url_source": "manual"
             },
             {
               "id": 42,
