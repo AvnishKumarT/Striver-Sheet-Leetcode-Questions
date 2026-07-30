@@ -36,6 +36,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 PROBLEMS_JSON = HERE / "problems.json"
 PROBLEMS_HTML = HERE / "problems.html"
+PROGRESS_JSON = HERE / "progress.json"
 
 # ── helpers ────────────────────────────────────────────────────────────────
 
@@ -78,6 +79,34 @@ def _apply_link(problem_id: int, url: str) -> str | None:
     _save_problems(data)
     _regen_html()
     return None
+
+def _apply_solved(problem_id: int, solved: bool) -> str | None:
+    """
+    Toggle solved status for the given problem_id in progress.json.
+    Returns an error string on failure, or None on success.
+    """
+    try:
+        data: dict = {}
+        if PROGRESS_JSON.exists():
+            data = json.loads(PROGRESS_JSON.read_text(encoding="utf-8"))
+        key = str(problem_id)
+        if solved:
+            entry = data.get(key, {})
+            import datetime
+            entry.setdefault("status", "solved")
+            entry["status"] = "solved"
+            entry["last_reviewed_at"] = datetime.datetime.now(
+                tz=datetime.timezone.utc
+            ).isoformat()
+            data[key] = entry
+        else:
+            data.pop(key, None)
+        PROGRESS_JSON.write_text(
+            json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        return None
+    except Exception as exc:
+        return str(exc)
 
 
 def _git_push() -> tuple[int, str]:
@@ -150,22 +179,36 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "not found"})
 
     def do_PATCH(self):
-        if self.path != "/api/link":
-            self._json(404, {"error": "not found"})
-            return
-        body = self._read_json()
-        if body is None:
-            return
-        pid = body.get("problem_id")
-        url = body.get("url", "").strip()
-        if not isinstance(pid, int):
-            self._json(400, {"error": "'problem_id' must be an integer"})
-            return
-        err = _apply_link(pid, url)
-        if err:
-            self._json(400, {"error": err})
+        if self.path == "/api/link":
+            body = self._read_json()
+            if body is None:
+                return
+            pid = body.get("problem_id")
+            url = body.get("url", "").strip()
+            if not isinstance(pid, int):
+                self._json(400, {"error": "'problem_id' must be an integer"})
+                return
+            err = _apply_link(pid, url)
+            if err:
+                self._json(400, {"error": err})
+            else:
+                self._json(200, {"ok": True})
+        elif self.path == "/api/solved":
+            body = self._read_json()
+            if body is None:
+                return
+            pid = body.get("problem_id")
+            solved = body.get("solved", False)
+            if not isinstance(pid, int):
+                self._json(400, {"error": "'problem_id' must be an integer"})
+                return
+            err = _apply_solved(pid, bool(solved))
+            if err:
+                self._json(500, {"error": err})
+            else:
+                self._json(200, {"ok": True})
         else:
-            self._json(200, {"ok": True})
+            self._json(404, {"error": "not found"})
 
     def do_POST(self):
         if self.path != "/api/push":
@@ -215,6 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     server = HTTPServer(("127.0.0.1", args.port), Handler)
     print(f"✓ API server running on http://127.0.0.1:{args.port}")
     print(f"  PATCH /api/link   — update a practice URL")
+    print(f"  PATCH /api/solved — mark / unmark a problem as solved")
     print(f"  POST  /api/push   — git commit + push origin main")
     print(f"  GET   /api/health — health check")
     print("  Ctrl-C to stop.\n")

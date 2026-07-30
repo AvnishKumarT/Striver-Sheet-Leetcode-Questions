@@ -162,6 +162,49 @@ PAGE_TEMPLATE = """<!doctype html>
     text-align: right;
     font-size: 0.8rem;
   }}
+  td.solved-col {{
+    width: 2.5rem;
+    text-align: center;
+  }}
+  /* ── solved checkbox ── */
+  .solved-cb {{
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s, border-color 0.15s;
+    vertical-align: middle;
+  }}
+  .solved-cb:hover {{
+    border-color: var(--easy);
+  }}
+  .solved-cb:checked {{
+    background: var(--easy);
+    border-color: var(--easy);
+  }}
+  .solved-cb:checked::after {{
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: -1px;
+    width: 5px;
+    height: 9px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }}
+  tr.problem.is-solved > td:nth-child(2) > a,
+  tr.problem.is-solved > td:nth-child(2) > span.no-link {{
+    opacity: 0.5;
+    text-decoration: line-through;
+    text-decoration-color: var(--easy);
+  }}
   a {{ color: var(--link); text-decoration: none; }}
   a:hover {{ color: var(--link-hover); text-decoration: underline; }}
   .diff-badge {{
@@ -351,7 +394,7 @@ PAGE_TEMPLATE = """<!doctype html>
 </div>
 <header>
   <h1>Striver A2Z DSA Sheet</h1>
-  <span class="meta">{total_problems} problems · {with_link} linked ({pct_link}%) · {total_lectures} lectures · 18 steps · scraped {scraped_at}</span>
+  <span class="meta">{total_problems} problems · {with_link} linked ({pct_link}%) · <span id="solved-count">0 solved</span> · {total_lectures} lectures · 18 steps · scraped {scraped_at}</span>
 </header>
 <main>
   <div class="controls">
@@ -397,6 +440,67 @@ PAGE_TEMPLATE = """<!doctype html>
     activeDiff = c.dataset.diff;
     applyFilter();
   }}));
+
+  /* ── solved checkboxes — persisted in localStorage ── */
+  const SOLVED_KEY = 'striver_solved_pids';
+
+  function loadSolved() {{
+    try {{ return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]')); }}
+    catch {{ return new Set(); }}
+  }}
+
+  function saveSolved(set) {{
+    localStorage.setItem(SOLVED_KEY, JSON.stringify([...set]));
+  }}
+
+  function applySolvedState(tr, solved) {{
+    tr.classList.toggle('is-solved', solved);
+    const cb = tr.querySelector('.solved-cb');
+    if (cb) cb.checked = solved;
+  }}
+
+  const solvedSet = loadSolved();
+
+  // Restore state on page load
+  document.querySelectorAll('tr.problem').forEach(tr => {{
+    const pid = tr.dataset.pid;
+    if (pid && solvedSet.has(pid)) applySolvedState(tr, true);
+  }});
+
+  // Handle checkbox changes
+  document.querySelectorAll('.solved-cb').forEach(cb => {{
+    cb.addEventListener('change', async () => {{
+      const pid = cb.dataset.pid;
+      const solved = cb.checked;
+      const tr = cb.closest('tr');
+      applySolvedState(tr, solved);
+
+      if (solved) solvedSet.add(pid);
+      else solvedSet.delete(pid);
+      saveSolved(solvedSet);
+
+      // also sync to server when API is available
+      if (apiOnline) {{
+        try {{
+          await fetch(API + '/api/solved', {{
+            method: 'PATCH',
+            headers: {{'Content-Type': 'application/json'}},
+            body: JSON.stringify({{problem_id: parseInt(pid, 10), solved}})
+          }});
+        }} catch(_) {{}}
+      }}
+    }});
+  }});
+
+  /* update solved-counter in header if element exists */
+  function updateSolvedCount() {{
+    const el = document.getElementById('solved-count');
+    if (el) el.textContent = solvedSet.size + ' solved';
+  }}
+  updateSolvedCount();
+  document.querySelectorAll('.solved-cb').forEach(cb => {{
+    cb.addEventListener('change', updateSolvedCount);
+  }});
 
   /* ── API helpers ── */
   const API = 'http://127.0.0.1:5050';
@@ -614,9 +718,16 @@ def _row_html(idx: int, p: dict[str, Any]) -> str:
         f'{link_btn_label}</button>'
     )
 
+    solved_cb = (
+        f'<input type="checkbox" class="solved-cb" data-pid="{pid}"'
+        f' title="Mark as solved" aria-label="Solved">'
+    )
+
     return (
         f'<tr class="problem" data-title="{_h(title.lower())}"'
+        f' data-pid="{pid}"'
         f' data-diff="{_h(diff)}" data-full-title="{_h(title)}">'
+        f'<td class="solved-col">{solved_cb}</td>'
         f"<td>{idx}</td>"
         f"<td>{title_link}{host_html} {link_btn}</td>"
         f'<td class="extras">{" ".join(extras)}</td>'
