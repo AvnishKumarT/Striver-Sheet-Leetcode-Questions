@@ -729,7 +729,8 @@
               "youtube_url": null,
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/recursive-bubble-sort?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursive-bubble-sort?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/bubble-sort/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 882,
@@ -740,7 +741,8 @@
               "youtube_url": null,
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/recursive-insertion-sort?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursive-insertion-sort?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/insertion-sort/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 946,
@@ -751,7 +753,8 @@
               "youtube_url": "https://youtu.be/WIrA4YexLRQ",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/quick-sorting?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/quick-sorting?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/quick-sort/1",
+              "practice_url_source": "manual"
             }
           ]
         }
