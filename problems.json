@@ -1305,7 +1305,7 @@
               "youtube_url": "https://www.youtube.com/watch?v=6zhGS79oQ4k&list=PLgUwDviBIf0pMFMWuuvDNMAkoQFi-h0ZF&index=3",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/floor-and-ceil-in-sorted-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/floor-and-ceil-in-sorted-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/",
+              "practice_url": "https://www.geeksforgeeks.org/problems/ceil-the-floor2802/1",
               "practice_url_source": "manual"
             },
             {
@@ -1328,7 +1328,8 @@
               "youtube_url": "https://youtu.be/hjR1IYVx9lY",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-occurrences-in-a-sorted-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-occurrences-in-a-sorted-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/",
+              "practice_url_source": "manual"
             },
             {
               "id": 87,
