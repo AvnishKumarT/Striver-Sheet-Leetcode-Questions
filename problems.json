@@ -979,7 +979,8 @@
               "youtube_url": "https://youtu.be/AHZpyENo7k4?si=QJpof4R1hHokm1hw",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kadane's-algorithm?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kadane's-algorithm?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/maximum-subarray/"
+              "practice_url": "https://leetcode.com/problems/maximum-subarray/",
+              "practice_url_source": "manual"
             },
             {
               "id": 2761,
@@ -990,7 +991,8 @@
               "youtube_url": "https://youtu.be/AHZpyENo7k4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kadane's-algorithm?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kadane's-algorithm?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/maximum-subarray/",
+              "practice_url_source": "manual"
             },
             {
               "id": 2798,
@@ -1152,7 +1154,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=xmguZ6GbatA&list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma&index=23",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/largest-subarray-with-sum-0?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/largest-subarray-with-sum-0?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/largest-subarray-with-0-sum/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 562,
