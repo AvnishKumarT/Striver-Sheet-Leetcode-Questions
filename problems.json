@@ -471,7 +471,8 @@
               "youtube_url": "https://youtu.be/1xNbjMdbjug?t=2684",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/gcd-of-two-numbers?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/gcd-of-two-numbers?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 366,
@@ -482,7 +483,8 @@
               "youtube_url": "https://youtu.be/1xNbjMdbjug?t=1418",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-the-number-if-armstrong?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-the-number-if-armstrong?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/armstrong-number/"
+              "practice_url": "https://www.naukri.com/code360/problems/armstrong-number_1462443?leftPanelTabValue=PROBLEM",
+              "practice_url_source": "manual"
             },
             {
               "id": 2807,
@@ -1414,7 +1416,8 @@
               "youtube_url": "https://youtu.be/Bsv3FPUX_BA",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/find-square-root-of-a-number?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/find-square-root-of-a-number?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/sqrtx/",
+              "practice_url_source": "manual"
             },
             {
               "id": 91,
