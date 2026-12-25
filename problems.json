@@ -1839,7 +1839,8 @@
               "youtube_url": "https://youtu.be/Nq7ok-OyEpg?si=9PR1o8OPRWil7fRA",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/introduction-to-singly-linkedlist?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/introduction-to-singly-linkedlist?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/introduction-to-linked-list/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 356,
@@ -1850,7 +1851,8 @@
               "youtube_url": "https://youtu.be/VaECK03Dz-g?si=vHSwdf9jhE05adKM&t=1934",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/insertion-at-the-head-of-ll?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/insertion-at-the-head-of-ll?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/linked-list-insertion-at-beginning/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 352,
