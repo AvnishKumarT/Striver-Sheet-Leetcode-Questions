@@ -1542,7 +1542,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=kMSBvlZ-_HA&list=PLgUwDviBIf0pMFMWuuvDNMAkoQFi-h0ZF&index=21",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/minimise-max-distance-to-gas-stations?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/minimise-max-distance-to-gas-stations?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/minimize-max-distance-to-gas-station/"
+              "practice_url": "https://www.naukri.com/code360/problems/minimise-max-distance_7541449",
+              "practice_url_source": "manual"
             },
             {
               "id": 77,
@@ -1564,7 +1565,8 @@
               "youtube_url": "https://youtu.be/D1oDwWCq50g",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kth-element-of-2-sorted-arrays?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kth-element-of-2-sorted-arrays?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/k-th-element-of-two-sorted-array1317/1",
+              "practice_url_source": "manual"
             }
           ]
         },
