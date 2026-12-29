@@ -135,6 +135,15 @@ PAGE_TEMPLATE = """<!doctype html>
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    min-height: 44px;
+  }}
+  details.step > summary .step-meta {{
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+    white-space: nowrap;
   }}
   details.step > summary::-webkit-details-marker {{ display: none; }}
   details.step > summary::before {{
@@ -142,10 +151,11 @@ PAGE_TEMPLATE = """<!doctype html>
     margin-right: 0.5rem;
     transition: transform 0.15s;
     display: inline-block;
+    color: var(--muted);
   }}
   details.step[open] > summary::before {{ transform: rotate(90deg); }}
-  .step-count {{ color: var(--muted); font-weight: 400; font-size: 0.85rem; }}
-  .step-progress {{ color: var(--muted); font-size: 0.8rem; margin-left: 0.5rem; }}
+  .step-count {{ color: var(--muted); font-weight: 400; font-size: 0.85rem; white-space: nowrap; }}
+  .step-progress {{ color: var(--muted); font-size: 0.8rem; margin-left: 0.5rem; white-space: nowrap; }}
   details.step > details.lecture {{
     background: var(--panel);
     border: 1px solid var(--border);
@@ -161,15 +171,19 @@ PAGE_TEMPLATE = """<!doctype html>
     align-items: center;
     gap: 0.5rem;
     font-size: 0.9rem;
+    min-height: 36px;
   }}
   details.lecture > summary::-webkit-details-marker {{ display: none; }}
   details.lecture > summary::before {{
     content: '▸';
     transition: transform 0.15s;
     display: inline-block;
+    color: var(--muted);
+    flex-shrink: 0;
   }}
   details.lecture[open] > summary::before {{ transform: rotate(90deg); }}
-  .lecture-lecture {{ color: var(--muted); font-size: 0.85rem; }}
+  .lecture-lecture {{ color: var(--muted); font-size: 0.85rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  .lecture-progress {{ color: var(--muted); font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }}
   .lecture-content {{ padding: 0.5rem 0 0.75rem 0; }}
   .lecture h3 {{
     margin: 0;
@@ -411,6 +425,58 @@ PAGE_TEMPLATE = """<!doctype html>
   #toast.show {{ opacity: 1; }}
   #toast.success {{ border-color: #2ea043; color: #3fb950; }}
   #toast.error {{ border-color: #f85149; color: #f85149; }}
+  /* ── notes modal ── */
+  #notes-overlay {{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }}
+  #notes-overlay.open {{ display: flex; }}
+  #notes-modal {{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    width: min(520px, 94vw);
+    max-height: 80vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }}
+  #notes-modal h2 {{ margin: 0; font-size: 1rem; }}
+  #notes-modal .problem-name {{ color: var(--muted); font-size: 0.85rem; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  #notes-text {{
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+  }}
+  #notes-text:focus {{ outline: none; border-color: var(--link); }}
+  /* ── sheet status bar ── */
+  #sheet-status-bar {{
+    position: fixed;
+    bottom: 10rem;
+    right: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    z-index: 950;
+    max-width: 300px;
+  }}
 </style>
 </head>
 <body>
@@ -428,6 +494,20 @@ PAGE_TEMPLATE = """<!doctype html>
     </div>
   </div>
 </div>
+<!-- ── notes modal ── -->
+<div id="notes-overlay" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+  <div id="notes-modal">
+    <h2 id="notes-title">Notes</h2>
+    <p class="problem-name" id="notes-problem-name"></p>
+    <textarea id="notes-text" placeholder="Write your notes here…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="notes-cancel">Cancel</button>
+      <button class="btn-save" id="notes-save">Save Notes</button>
+    </div>
+  </div>
+</div>
+<!-- ── sheet status bar ── -->
+<div id="sheet-status-bar"></div>
 <!-- ── floating push panel ── -->
 <div id="push-panel">
   <div id="push-status"></div>
@@ -519,8 +599,15 @@ PAGE_TEMPLATE = """<!doctype html>
   // Restore state on page load
   document.querySelectorAll('tr.problem').forEach(tr => {{
     const pid = tr.dataset.pid;
+    // Apply from localStorage if present
     if (pid && solvedSet.has(pid)) applySolvedState(tr, true);
+    // Also apply from server-progress (data-solved) if not in localStorage yet
+    else if (pid && tr.dataset.solved === 'true') {{
+      solvedSet.add(pid);
+      applySolvedState(tr, true);
+    }}
   }});
+  saveSolved(solvedSet);
 
   // Handle checkbox changes
   document.querySelectorAll('.solved-cb').forEach(cb => {{
@@ -594,6 +681,76 @@ PAGE_TEMPLATE = """<!doctype html>
   updateSolvedCount();
   document.querySelectorAll('.solved-cb').forEach(cb => {{
     cb.addEventListener('change', updateSolvedCount);
+  }});
+
+  /* ── notes modal ── */
+  const notesOverlay = document.getElementById('notes-overlay');
+  const notesName    = document.getElementById('notes-problem-name');
+  const notesText    = document.getElementById('notes-text');
+  const notesSaveBtn = document.getElementById('notes-save');
+  const notesCancelBtn = document.getElementById('notes-cancel');
+  let currentNotesPid = null;
+
+  function openNotesModal(btn) {{
+    currentNotesPid = parseInt(btn.dataset.pid, 10);
+    const tr = btn.closest('tr');
+    notesName.textContent = tr ? tr.dataset.fullTitle : '';
+    notesText.value = localStorage.getItem('striver_notes_' + currentNotesPid) || '';
+    notesOverlay.classList.add('open');
+    notesText.focus();
+  }}
+
+  function closeNotesModal() {{
+    notesOverlay.classList.remove('open');
+    currentNotesPid = null;
+  }}
+
+  notesOverlay.addEventListener('click', e => {{ if (e.target === notesOverlay) closeNotesModal(); }});
+  notesCancelBtn.addEventListener('click', closeNotesModal);
+  document.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeNotesModal(); }});
+
+  notesSaveBtn.addEventListener('click', () => {{
+    if (currentNotesPid) {{
+      localStorage.setItem('striver_notes_' + currentNotesPid, notesText.value);
+      showToast('Notes saved');
+    }}
+    closeNotesModal();
+  }});
+
+  // wire up notes buttons
+  document.querySelectorAll('.notes-btn').forEach(btn => {{
+    btn.addEventListener('click', () => openNotesModal(btn));
+  }});
+
+  /* ── sheet status bar ── */
+  const statusBar = document.getElementById('sheet-status-bar');
+  function updateStatusBar() {{
+    const stepProgresses = {{}};
+    document.querySelectorAll('details.step').forEach(step => {{
+      const stepNo = parseInt(step.dataset.stepNo) || 0;
+      const total = step.querySelectorAll('tr.problem').length;
+      const solved = step.querySelectorAll('tr.problem.is-solved').length;
+      stepProgresses[stepNo] = {{ total, solved }};
+    }});
+    const totalSolved = Object.values(stepProgresses).reduce((sum, p) => sum + p.solved, 0);
+    const totalAll = Object.values(stepProgresses).reduce((sum, p) => sum + p.total, 0);
+    const overallPct = totalAll > 0 ? Math.round(100 * totalSolved / totalAll) : 0;
+
+    const pctVal = {pct_link};
+    const linkedCount = {with_link};
+    const totalProblems = {total_problems};
+
+    statusBar.innerHTML =
+      '<div style="font-weight:600;margin-bottom:0.25rem;">Sheet Progress</div>' +
+      '<div>Solved: <strong>' + totalSolved + '/' + totalAll + '</strong> (' + overallPct + '%)</div>' +
+      '<div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">' +
+        linkedCount + '/' + totalProblems + ' linked · ' + pctVal + '%</div>';
+  }}
+
+  // Initialize status bar
+  updateStatusBar();
+  document.querySelectorAll('.solved-cb').forEach(cb => {{
+    cb.addEventListener('change', updateStatusBar);
   }});
 
   /* ── API helpers ── */
@@ -813,6 +970,11 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set) -> str:
         f'{link_btn_label}</button>'
     )
 
+    notes_btn = (
+        f'<button class="btn-link notes-btn" data-pid="{pid}"'
+        f' title="Add / edit notes">📝</button>'
+    )
+
     solved_cb = (
         f'<input type="checkbox" class="solved-cb" data-pid="{pid}"'
         f' title="Mark as solved" aria-label="Solved"'
@@ -826,7 +988,7 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set) -> str:
         + (' data-solved="true"' if is_solved else '') + '>'
         f'<td class="solved-col">{solved_cb}</td>'
         f"<td>{idx}</td>"
-        f"<td>{title_link}{host_html} {link_btn}</td>"
+        f"<td>{title_link}{host_html} {link_btn} {notes_btn}</td>"
         f'<td class="extras">{" ".join(extras)}</td>'
         f'<td class="diff">{diff_html}</td>'
         f"</tr>"
@@ -846,7 +1008,7 @@ def _lecture_html(lec: dict[str, Any], solved_pids: set) -> str:
     return (
         f'<details class="lecture" data-lecture-no="{lecture_no}" open>'
         f"<summary>"
-        f'▸ <span class="lecture-lecture">Lecture {lecture_no} · {lecture_title}</span>'
+        f'<span class="lecture-lecture">Lecture {lecture_no} · {lecture_title}</span>'
         f'<span class="lecture-progress">{n_solved}/{n_problems} solved</span>'
         f"</summary>"
         f'<div class="lecture-content">'
@@ -866,14 +1028,18 @@ def _step_html(step: dict[str, Any], solved_pids: set) -> str:
     is_complete = n_problems > 0 and n_solved == n_problems
     step_no = step.get('step_no', 0)
     step_title = _h(step.get('step_title') or '')
+    complete_badge = '<span class="step-complete">✓ Complete</span>' if is_complete else ''
     return (
         f'<details class="step" open data-step-no="{step_no}"'
         + (' data-complete="true"' if is_complete else '')
         + (f' class="complete"' if is_complete else '') + '>'
         f"<summary>"
-        f"Step {step_no} · {step_title}"
+        f"<span>Step {step_no} · {step_title}</span>"
+        f'<span class="step-meta">'
+        f'<span class="step-progress">{n_solved}/{n_problems} solved</span>'
         f'<span class="step-count">{n_problems} problems</span>'
-        f'<span class="step-complete">✓ Complete</span>'
+        f'{complete_badge}'
+        f"</span>"
         f"</summary>"
         f"{lectures_html}"
         f"</details>"
