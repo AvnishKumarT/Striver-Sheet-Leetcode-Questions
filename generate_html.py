@@ -10,6 +10,8 @@ Client-side JS adds:
     - a search box that filters by title
     - difficulty chips (All / Easy / Medium / Hard)
     - collapsible step sections
+    - collapsible lecture sections
+    - green highlighting for completed sections
 
 No build step, no server. Double-click problems.html to open.
 """
@@ -25,6 +27,7 @@ from typing import Any
 HERE = Path(__file__).parent
 DEFAULT_PROBLEMS = HERE / "problems.json"
 DEFAULT_OUTPUT = HERE / "problems.html"
+DEFAULT_PROGRESS = HERE / "progress.json"
 
 
 PAGE_TEMPLATE = """<!doctype html>
@@ -46,6 +49,8 @@ PAGE_TEMPLATE = """<!doctype html>
     --easy: #2ea043;
     --medium: #d29922;
     --hard: #f85149;
+    --complete-bg: #1a3c1a;
+    --complete-summary: #3fb950;
   }}
   @media (prefers-color-scheme: light) {{
     :root {{
@@ -56,6 +61,8 @@ PAGE_TEMPLATE = """<!doctype html>
       --muted: #57606a;
       --link: #0969da;
       --link-hover: #0550ae;
+      --complete-bg: #e6f4ea;
+      --complete-summary: #08664b;
     }}
   }}
   * {{ box-sizing: border-box; }}
@@ -110,6 +117,16 @@ PAGE_TEMPLATE = """<!doctype html>
     border-radius: 8px;
     margin-bottom: 0.75rem;
   }}
+  details.step[open] .step-complete {{
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: var(--complete-summary);
+    font-weight: 600;
+  }}
+  details.step.complete {{
+    background: var(--complete-bg);
+    border-color: var(--complete-summary);
+  }}
   details.step > summary {{
     padding: 0.75rem 1rem;
     cursor: pointer;
@@ -128,15 +145,41 @@ PAGE_TEMPLATE = """<!doctype html>
   }}
   details.step[open] > summary::before {{ transform: rotate(90deg); }}
   .step-count {{ color: var(--muted); font-weight: 400; font-size: 0.85rem; }}
-  .lecture {{
-    padding: 0.5rem 1rem 0.75rem;
-    border-top: 1px solid var(--border);
+  .step-progress {{ color: var(--muted); font-size: 0.8rem; margin-left: 0.5rem; }}
+  details.step > details.lecture {{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 0.5rem 0 0.5rem 1.5rem;
   }}
+  details.lecture > summary {{
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }}
+  details.lecture > summary::-webkit-details-marker {{ display: none; }}
+  details.lecture > summary::before {{
+    content: '▸';
+    transition: transform 0.15s;
+    display: inline-block;
+  }}
+  details.lecture[open] > summary::before {{ transform: rotate(90deg); }}
+  .lecture-lecture {{ color: var(--muted); font-size: 0.85rem; }}
+  .lecture-content {{ padding: 0.5rem 0 0.75rem 0; }}
   .lecture h3 {{
-    margin: 0.5rem 0;
+    margin: 0;
     font-size: 0.95rem;
     color: var(--muted);
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0 0 0.5rem;
   }}
   table {{
     width: 100%;
@@ -220,7 +263,7 @@ PAGE_TEMPLATE = """<!doctype html>
   .diff-badge.hard {{ background: var(--hard); }}
   .extras a {{ margin-left: 0.5rem; color: var(--muted); }}
   .extras a:hover {{ color: var(--link); }}
-  tr.hidden, .lecture.hidden, details.step.hidden {{ display: none; }}
+  tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden {{ display: none; }}
   .host {{ color: var(--muted); font-size: 0.75rem; margin-left: 0.4rem; }}
   .no-link {{ color: var(--muted); font-style: italic; }}
   .no-link-tag {{
@@ -422,12 +465,13 @@ PAGE_TEMPLATE = """<!doctype html>
       const diffOk = activeDiff === 'all' || diff === activeDiff;
       tr.classList.toggle('hidden', !(titleOk && diffOk));
     }});
-    document.querySelectorAll('.lecture').forEach(lec => {{
+    document.querySelectorAll('details.lecture').forEach(lec => {{
       const any = lec.querySelectorAll('tr.problem:not(.hidden)').length > 0;
       lec.classList.toggle('hidden', !any);
     }});
     document.querySelectorAll('details.step').forEach(step => {{
-      const any = step.querySelectorAll('.lecture:not(.hidden)').length > 0;
+      const any = step.querySelectorAll('details.lecture:not(.hidden)').length > 0 ||
+                  step.querySelectorAll('tr.problem:not(.hidden)').length > 0;
       step.classList.toggle('hidden', !any);
       if (any && term) step.open = true;
     }});
@@ -479,6 +523,9 @@ PAGE_TEMPLATE = """<!doctype html>
       else solvedSet.delete(pid);
       saveSolved(solvedSet);
 
+      // Update section completion status
+      updateSectionCompletion(tr);
+
       // also sync to server when API is available
       if (apiOnline) {{
         try {{
@@ -491,6 +538,42 @@ PAGE_TEMPLATE = """<!doctype html>
       }}
     }});
   }});
+
+  /* ── update section completion status ── */
+  function updateSectionCompletion(tr) {{
+    // Update lecture completion
+    const lectureDetails = tr.closest('details.lecture');
+    if (lectureDetails) {{
+      const lecture = lectureDetails;
+      const totalProblems = lecture.querySelectorAll('.lecture-content tr.problem').length;
+      const solvedProblems = lecture.querySelectorAll('.lecture-content tr.problem.is-solved').length;
+      lecture.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
+    }}
+
+    // Update step completion
+    const stepDetails = tr.closest('details.step');
+    if (stepDetails) {{
+      const step = stepDetails;
+      const totalProblems = step.querySelectorAll('tr.problem').length;
+      const solvedProblems = step.querySelectorAll('tr.problem.is-solved').length;
+      step.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
+    }}
+  }}
+
+  // Initialize completion status on page load
+  function updateAllSectionCompletion() {{
+    document.querySelectorAll('details.lecture').forEach(lec => {{
+      const totalProblems = lec.querySelectorAll('tr.problem').length;
+      const solvedProblems = lec.querySelectorAll('tr.problem.is-solved').length;
+      lec.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
+    }});
+    document.querySelectorAll('details.step').forEach(step => {{
+      const totalProblems = step.querySelectorAll('tr.problem').length;
+      const solvedProblems = step.querySelectorAll('tr.problem.is-solved').length;
+      step.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
+    }});
+  }}
+  updateAllSectionCompletion();
 
   /* update solved-counter in header if element exists */
   function updateSolvedCount() {{
@@ -679,7 +762,7 @@ def _primary_url(p: dict[str, Any]) -> str | None:
     return p.get("practice_url")
 
 
-def _row_html(idx: int, p: dict[str, Any]) -> str:
+def _row_html(idx: int, p: dict[str, Any], solved_pids: set) -> str:
     title = p.get("title") or ""
     diff = p.get("difficulty") or ""
     primary = _primary_url(p)
@@ -709,8 +792,9 @@ def _row_html(idx: int, p: dict[str, Any]) -> str:
     host_html = f'<span class="host">{host}</span>' if host else ""
 
     pid = p.get("id") or 0
+    is_solved = str(pid) in solved_pids
     link_btn_class = "btn-link linked" if primary else "btn-link"
-    link_btn_label = "\u270f linked" if primary else "\U0001f517"
+    link_btn_label = "\\u270f linked" if primary else "\\U0001f517"
     link_btn = (
         f'<button class="{link_btn_class}" data-pid="{pid}"'
         f' data-url="{_h(primary or "")}"'
@@ -720,13 +804,15 @@ def _row_html(idx: int, p: dict[str, Any]) -> str:
 
     solved_cb = (
         f'<input type="checkbox" class="solved-cb" data-pid="{pid}"'
-        f' title="Mark as solved" aria-label="Solved">'
+        f' title="Mark as solved" aria-label="Solved"'
+        + (' checked' if is_solved else '') + '>'
     )
 
     return (
         f'<tr class="problem" data-title="{_h(title.lower())}"'
         f' data-pid="{pid}"'
-        f' data-diff="{_h(diff)}" data-full-title="{_h(title)}">'
+        f' data-diff="{_h(diff)}" data-full-title="{_h(title)}"'
+        + (' data-solved="true"' if is_solved else '') + '>'
         f'<td class="solved-col">{solved_cb}</td>'
         f"<td>{idx}</td>"
         f"<td>{title_link}{host_html} {link_btn}</td>"
@@ -736,35 +822,68 @@ def _row_html(idx: int, p: dict[str, Any]) -> str:
     )
 
 
-def _lecture_html(lec: dict[str, Any]) -> str:
+def _lecture_html(lec: dict[str, Any], solved_pids: set) -> str:
+    problems = lec.get("problems") or []
     rows = "".join(
-        _row_html(i, p) for i, p in enumerate(lec.get("problems") or [], start=1)
+        _row_html(i, p, solved_pids) for i, p in enumerate(problems, start=1)
     )
+    lecture_no = lec.get('lecture_no', 0)
+    lecture_title = _h(lec.get('lecture_title') or '')
+    n_problems = len(problems)
+    n_solved = sum(1 for p in problems if str(p.get('id', '')) in solved_pids)
+    is_complete = n_problems > 0 and n_solved == n_problems
     return (
-        f'<div class="lecture">'
-        f"<h3>Lecture {lec['lecture_no']} · {_h(lec.get('lecture_title') or '')}</h3>"
+        f'<details class="lecture" data-lecture-no="{lecture_no}" open>'
+        f"<summary>"
+        f'▸ <span class="lecture-lecture">Lecture {lecture_no} · {lecture_title}</span>'
+        f'<span class="lecture-progress">{n_solved}/{n_problems} solved</span>'
+        f"</summary>"
+        f'<div class="lecture-content">'
         f"<table>{rows}</table>"
         f"</div>"
+        f"</details>"
     )
 
 
-def _step_html(step: dict[str, Any]) -> str:
-    lectures_html = "".join(_lecture_html(l) for l in step.get("lectures") or [])
-    n_problems = sum(len(l.get("problems") or []) for l in step.get("lectures") or [])
+def _step_html(step: dict[str, Any], solved_pids: set) -> str:
+    lectures = step.get("lectures") or []
+    lectures_html = "".join(_lecture_html(l, solved_pids) for l in lectures)
+    n_problems = sum(len(l.get("problems") or []) for l in lectures)
+    n_solved = sum(
+        1 for l in lectures for p in (l.get("problems") or []) if str(p.get('id', '')) in solved_pids
+    )
+    is_complete = n_problems > 0 and n_solved == n_problems
+    step_no = step.get('step_no', 0)
+    step_title = _h(step.get('step_title') or '')
     return (
-        f'<details class="step" open>'
+        f'<details class="step" open data-step-no="{step_no}"'
+        + (' data-complete="true"' if is_complete else '')
+        + (f' class="complete"' if is_complete else '') + '>'
         f"<summary>"
-        f"Step {step['step_no']} · {_h(step.get('step_title') or '')}"
+        f"Step {step_no} · {step_title}"
         f'<span class="step-count">{n_problems} problems</span>'
+        f'<span class="step-complete">✓ Complete</span>'
         f"</summary>"
         f"{lectures_html}"
         f"</details>"
     )
 
 
-def build(problems_path: Path) -> str:
+def load_progress(progress_path: Path) -> set:
+    """Load solved problem IDs from progress.json."""
+    if not progress_path.exists():
+        return set()
+    try:
+        data = json.loads(progress_path.read_text(encoding="utf-8"))
+        return {str(pid) for pid, entry in data.items() if entry.get("status") == "solved"}
+    except Exception:
+        return set()
+
+
+def build(problems_path: Path, progress_path: Path = DEFAULT_PROGRESS) -> str:
     data = json.loads(problems_path.read_text(encoding="utf-8"))
-    body = "".join(_step_html(s) for s in data["steps"])
+    solved_pids = load_progress(progress_path)
+    body = "".join(_step_html(s, solved_pids) for s in data["steps"])
     total = data["totals"]["problems"]
     with_link = sum(
         1
@@ -793,6 +912,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=f"problems JSON path (default: {DEFAULT_PROBLEMS.name})",
     )
     p.add_argument(
+        "--progress",
+        type=Path,
+        default=DEFAULT_PROGRESS,
+        help=f"progress JSON path (default: {DEFAULT_PROGRESS.name})",
+    )
+    p.add_argument(
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
@@ -809,7 +934,7 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    page = build(args.problems)
+    page = build(args.problems, args.progress)
     args.output.write_text(page, encoding="utf-8")
     print(f"· wrote {args.output} ({len(page):,} bytes)")
     return 0
