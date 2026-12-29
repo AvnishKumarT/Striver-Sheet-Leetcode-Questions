@@ -442,7 +442,9 @@ PAGE_TEMPLATE = """<!doctype html>
 <main>
   <div class="controls">
     <input id="q" type="search" placeholder="Filter by title…" autocomplete="off" autofocus>
-    <button class="chip active" data-diff="all">All</button>
+    <button class="chip filter-chip active" data-filter="all">All</button>
+    <button class="chip filter-chip" data-filter="unsolved">Unsolved</button>
+    <button class="chip" data-diff="all">All</button>
     <button class="chip" data-diff="Easy">Easy</button>
     <button class="chip" data-diff="Medium">Medium</button>
     <button class="chip" data-diff="Hard">Hard</button>
@@ -455,15 +457,19 @@ PAGE_TEMPLATE = """<!doctype html>
   const q = document.getElementById('q');
   const chips = document.querySelectorAll('.chip');
   let activeDiff = 'all';
+  let activeFilter = 'all';
 
   const applyFilter = () => {{
     const term = q.value.trim().toLowerCase();
+    const filterUnsolved = activeFilter === 'unsolved';
     document.querySelectorAll('tr.problem').forEach(tr => {{
       const title = tr.dataset.title;
       const diff = tr.dataset.diff;
+      const isSolved = tr.classList.contains('is-solved');
       const titleOk = !term || title.includes(term);
       const diffOk = activeDiff === 'all' || diff === activeDiff;
-      tr.classList.toggle('hidden', !(titleOk && diffOk));
+      const filterOk = !filterUnsolved || !isSolved;
+      tr.classList.toggle('hidden', !(titleOk && diffOk && filterOk));
     }});
     document.querySelectorAll('details.lecture').forEach(lec => {{
       const any = lec.querySelectorAll('tr.problem:not(.hidden)').length > 0;
@@ -481,7 +487,12 @@ PAGE_TEMPLATE = """<!doctype html>
   chips.forEach(c => c.addEventListener('click', () => {{
     chips.forEach(x => x.classList.remove('active'));
     c.classList.add('active');
-    activeDiff = c.dataset.diff;
+    // Check if this is a filter chip or diff chip
+    if (c.classList.contains('filter-chip')) {{
+      activeFilter = c.dataset.filter;
+    }} else {{
+      activeDiff = c.dataset.diff;
+    }}
     applyFilter();
   }}));
 
