@@ -56,7 +56,7 @@ def _regen_html() -> None:
     """Re-generate problems.html using generate_html.build()."""
     sys.path.insert(0, str(HERE))
     import generate_html  # noqa: PLC0415  (local import by design)
-    page = generate_html.build(PROBLEMS_JSON)
+    page = generate_html.build(PROBLEMS_JSON, PROGRESS_JSON)
     PROBLEMS_HTML.write_text(page, encoding="utf-8")
 
 
@@ -104,6 +104,7 @@ def _apply_solved(problem_id: int, solved: bool) -> str | None:
         PROGRESS_JSON.write_text(
             json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
         )
+        _regen_html()
         return None
     except Exception as exc:
         return str(exc)

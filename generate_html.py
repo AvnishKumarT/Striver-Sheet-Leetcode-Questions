@@ -117,15 +117,23 @@ PAGE_TEMPLATE = """<!doctype html>
     border-radius: 8px;
     margin-bottom: 0.75rem;
   }}
-  details.step[open] .step-complete {{
-    display: inline-block;
+  .step-complete {{
+    display: none;
     margin-left: 0.5rem;
     color: var(--complete-summary);
     font-weight: 600;
   }}
+  details.step.complete > summary .step-complete {{
+    display: inline-block;
+  }}
   details.step.complete {{
     background: var(--complete-bg);
     border-color: var(--complete-summary);
+  }}
+  details.step.complete > summary .step-progress,
+  details.lecture.complete > summary .lecture-progress {{
+    color: var(--complete-summary);
+    font-weight: 600;
   }}
   details.step > summary {{
     padding: 0.75rem 1rem;
@@ -161,6 +169,10 @@ PAGE_TEMPLATE = """<!doctype html>
     border: 1px solid var(--border);
     border-radius: 6px;
     margin: 0.5rem 0 0.5rem 1.5rem;
+  }}
+  details.step > details.lecture.complete {{
+    background: var(--complete-bg);
+    border-color: var(--complete-summary);
   }}
   details.lecture > summary {{
     padding: 0.5rem 0.75rem;
@@ -205,8 +217,8 @@ PAGE_TEMPLATE = """<!doctype html>
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
   }}
-  td:first-child {{
-    width: 3.5rem;
+  td.idx-col {{
+    width: 3rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }}
@@ -256,8 +268,8 @@ PAGE_TEMPLATE = """<!doctype html>
     border-left: none;
     transform: rotate(45deg);
   }}
-  tr.problem.is-solved > td:nth-child(2) > a,
-  tr.problem.is-solved > td:nth-child(2) > span.no-link {{
+  tr.problem.is-solved > td:nth-child(3) > a,
+  tr.problem.is-solved > td:nth-child(3) > span.no-link {{
     opacity: 0.5;
     text-decoration: line-through;
     text-decoration-color: var(--easy);
@@ -524,10 +536,10 @@ PAGE_TEMPLATE = """<!doctype html>
     <input id="q" type="search" placeholder="Filter by title…" autocomplete="off" autofocus>
     <button class="chip filter-chip active" data-filter="all">All</button>
     <button class="chip filter-chip" data-filter="unsolved">Unsolved</button>
-    <button class="chip" data-diff="all">All</button>
-    <button class="chip" data-diff="Easy">Easy</button>
-    <button class="chip" data-diff="Medium">Medium</button>
-    <button class="chip" data-diff="Hard">Hard</button>
+    <button class="chip diff-chip active" data-diff="all">All</button>
+    <button class="chip diff-chip" data-diff="Easy">Easy</button>
+    <button class="chip diff-chip" data-diff="Medium">Medium</button>
+    <button class="chip diff-chip" data-diff="Hard">Hard</button>
   </div>
   {body_html}
 </main>
@@ -535,7 +547,8 @@ PAGE_TEMPLATE = """<!doctype html>
 (() => {{
   /* ── filter ── */
   const q = document.getElementById('q');
-  const chips = document.querySelectorAll('.chip');
+  const filterChips = document.querySelectorAll('.filter-chip');
+  const diffChips = document.querySelectorAll('.diff-chip');
   let activeDiff = 'all';
   let activeFilter = 'all';
 
@@ -564,28 +577,30 @@ PAGE_TEMPLATE = """<!doctype html>
   }};
 
   q.addEventListener('input', applyFilter);
-  chips.forEach(c => c.addEventListener('click', () => {{
-    chips.forEach(x => x.classList.remove('active'));
+  filterChips.forEach(c => c.addEventListener('click', () => {{
+    filterChips.forEach(x => x.classList.remove('active'));
     c.classList.add('active');
-    // Check if this is a filter chip or diff chip
-    if (c.classList.contains('filter-chip')) {{
-      activeFilter = c.dataset.filter;
-    }} else {{
-      activeDiff = c.dataset.diff;
-    }}
+    activeFilter = c.dataset.filter;
+    applyFilter();
+  }}));
+  diffChips.forEach(c => c.addEventListener('click', () => {{
+    diffChips.forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    activeDiff = c.dataset.diff;
     applyFilter();
   }}));
 
   /* ── solved checkboxes — persisted in localStorage ── */
   const SOLVED_KEY = 'striver_solved_pids';
+  const UNSOLVED_KEY = 'striver_unsolved_pids';
 
-  function loadSolved() {{
-    try {{ return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]')); }}
+  function loadIdSet(key) {{
+    try {{ return new Set(JSON.parse(localStorage.getItem(key) || '[]').map(String)); }}
     catch {{ return new Set(); }}
   }}
 
-  function saveSolved(set) {{
-    localStorage.setItem(SOLVED_KEY, JSON.stringify([...set]));
+  function saveIdSet(key, set) {{
+    localStorage.setItem(key, JSON.stringify([...set]));
   }}
 
   function applySolvedState(tr, solved) {{
@@ -594,20 +609,24 @@ PAGE_TEMPLATE = """<!doctype html>
     if (cb) cb.checked = solved;
   }}
 
-  const solvedSet = loadSolved();
+  const solvedSet = loadIdSet(SOLVED_KEY);
+  const unsolvedOverrides = loadIdSet(UNSOLVED_KEY);
 
   // Restore state on page load
   document.querySelectorAll('tr.problem').forEach(tr => {{
     const pid = tr.dataset.pid;
-    // Apply from localStorage if present
-    if (pid && solvedSet.has(pid)) applySolvedState(tr, true);
-    // Also apply from server-progress (data-solved) if not in localStorage yet
-    else if (pid && tr.dataset.solved === 'true') {{
+    if (!pid) return;
+    const serverSolved = tr.dataset.solved === 'true';
+    let isSolved = false;
+    if (unsolvedOverrides.has(pid)) {{
+      isSolved = false;
+    }} else if (solvedSet.has(pid) || serverSolved) {{
+      isSolved = true;
       solvedSet.add(pid);
-      applySolvedState(tr, true);
     }}
+    applySolvedState(tr, isSolved);
   }});
-  saveSolved(solvedSet);
+  saveIdSet(SOLVED_KEY, solvedSet);
 
   // Handle checkbox changes
   document.querySelectorAll('.solved-cb').forEach(cb => {{
@@ -617,12 +636,21 @@ PAGE_TEMPLATE = """<!doctype html>
       const tr = cb.closest('tr');
       applySolvedState(tr, solved);
 
-      if (solved) solvedSet.add(pid);
-      else solvedSet.delete(pid);
-      saveSolved(solvedSet);
+      if (solved) {{
+        solvedSet.add(pid);
+        unsolvedOverrides.delete(pid);
+      }} else {{
+        solvedSet.delete(pid);
+        if (tr.dataset.solved === 'true') unsolvedOverrides.add(pid);
+      }}
+      saveIdSet(SOLVED_KEY, solvedSet);
+      saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
 
-      // Update section completion status
+      // Update section counts, completion status, and active filters
       updateSectionCompletion(tr);
+      updateSolvedCount();
+      updateStatusBar();
+      applyFilter();
 
       // also sync to server when API is available
       if (apiOnline) {{
@@ -637,54 +665,60 @@ PAGE_TEMPLATE = """<!doctype html>
     }});
   }});
 
-  /* ── update section completion status ── */
-  function updateSectionCompletion(tr) {{
-    // Update lecture completion
-    const lectureDetails = tr.closest('details.lecture');
-    if (lectureDetails) {{
-      const lecture = lectureDetails;
-      // Only count problems directly in this lecture's lecture-content, not nested sub-lectures
-      const totalProblems = lecture.querySelectorAll('.lecture-content > tr.problem').length;
-      const solvedProblems = lecture.querySelectorAll('.lecture-content > tr.problem.is-solved').length;
-      lecture.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
-    }}
-
-    // Update step completion
-    const stepDetails = tr.closest('details.step');
-    if (stepDetails) {{
-      const step = stepDetails;
-      // Only count tr.problem that are direct children of the step's problem container,
-      // not those in nested lecture details
-      const totalProblems = step.querySelectorAll('div.lecture-content > tr.problem, .lecture-content > tr.problem').length;
-      const solvedProblems = step.querySelectorAll('div.lecture-content > tr.problem.is-solved, .lecture-content > tr.problem.is-solved').length;
-      step.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
+  /* ── update section progress counts & completion status ── */
+  function updateLectureProgress(lec) {{
+    const totalProblems = lec.querySelectorAll('input.solved-cb').length;
+    const solvedProblems = lec.querySelectorAll('input.solved-cb:checked').length;
+    const unsolvedProblems = totalProblems - solvedProblems;
+    const isComplete = totalProblems > 0 && solvedProblems === totalProblems;
+    lec.classList.toggle('complete', isComplete);
+    lec.dataset.complete = isComplete ? 'true' : 'false';
+    const progressEl = lec.querySelector(':scope > summary .lecture-progress');
+    if (progressEl) {{
+      progressEl.textContent = solvedProblems + '/' + totalProblems + ' solved · ' + unsolvedProblems + ' unsolved';
     }}
   }}
 
-  // Initialize completion status on page load
+  function updateStepProgress(step) {{
+    const totalProblems = step.querySelectorAll('input.solved-cb').length;
+    const solvedProblems = step.querySelectorAll('input.solved-cb:checked').length;
+    const unsolvedProblems = totalProblems - solvedProblems;
+    const isComplete = totalProblems > 0 && solvedProblems === totalProblems;
+    step.classList.toggle('complete', isComplete);
+    step.dataset.complete = isComplete ? 'true' : 'false';
+    const progressEl = step.querySelector(':scope > summary .step-progress');
+    if (progressEl) {{
+      progressEl.textContent = solvedProblems + '/' + totalProblems + ' solved';
+    }}
+    const countEl = step.querySelector(':scope > summary .step-count');
+    if (countEl) {{
+      countEl.textContent = unsolvedProblems + ' unsolved';
+    }}
+  }}
+
+  function updateSectionCompletion(tr) {{
+    const lectureDetails = tr.closest('details.lecture');
+    if (lectureDetails) updateLectureProgress(lectureDetails);
+
+    const stepDetails = tr.closest('details.step');
+    if (stepDetails) updateStepProgress(stepDetails);
+  }}
+
+  // Initialize progress counts & completion status on page load
   function updateAllSectionCompletion() {{
-    document.querySelectorAll('details.lecture').forEach(lec => {{
-      const totalProblems = lec.querySelectorAll('tr.problem').length;
-      const solvedProblems = lec.querySelectorAll('tr.problem.is-solved').length;
-      lec.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
-    }});
-    document.querySelectorAll('details.step').forEach(step => {{
-      const totalProblems = step.querySelectorAll('tr.problem').length;
-      const solvedProblems = step.querySelectorAll('tr.problem.is-solved').length;
-      step.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
-    }});
+    document.querySelectorAll('details.lecture').forEach(updateLectureProgress);
+    document.querySelectorAll('details.step').forEach(updateStepProgress);
   }}
   updateAllSectionCompletion();
 
   /* update solved-counter in header if element exists */
   function updateSolvedCount() {{
     const el = document.getElementById('solved-count');
-    if (el) el.textContent = solvedSet.size + ' solved';
+    const total = document.querySelectorAll('input.solved-cb').length;
+    const solved = document.querySelectorAll('input.solved-cb:checked').length;
+    if (el) el.textContent = solved + ' solved · ' + (total - solved) + ' unsolved';
   }}
   updateSolvedCount();
-  document.querySelectorAll('.solved-cb').forEach(cb => {{
-    cb.addEventListener('change', updateSolvedCount);
-  }});
 
   /* ── notes modal ── */
   const notesOverlay = document.getElementById('notes-overlay');
@@ -731,8 +765,8 @@ PAGE_TEMPLATE = """<!doctype html>
     const stepProgresses = {{}};
     document.querySelectorAll('details.step').forEach(step => {{
       const stepNo = parseInt(step.dataset.stepNo) || 0;
-      const total = step.querySelectorAll('tr.problem').length;
-      const solved = step.querySelectorAll('tr.problem.is-solved').length;
+      const total = step.querySelectorAll('input.solved-cb').length;
+      const solved = step.querySelectorAll('input.solved-cb:checked').length;
       stepProgresses[stepNo] = {{ total, solved }};
     }});
     const totalSolved = Object.values(stepProgresses).reduce((sum, p) => sum + p.solved, 0);
@@ -752,9 +786,6 @@ PAGE_TEMPLATE = """<!doctype html>
 
   // Initialize status bar
   updateStatusBar();
-  document.querySelectorAll('.solved-cb').forEach(cb => {{
-    cb.addEventListener('change', updateStatusBar);
-  }});
 
   /* ── API helpers ── */
   const API = 'http://127.0.0.1:5050';
@@ -830,14 +861,15 @@ PAGE_TEMPLATE = """<!doctype html>
         currentBtn.textContent = url ? '✏ linked' : '🔗';
         currentBtn.classList.toggle('linked', !!url);
         // update title cell link inline without full reload
-        const td = currentBtn.closest('tr').querySelector('td:nth-child(2)');
+        const td = currentBtn.closest('tr').querySelector('td:nth-child(3)');
         if (td) {{
           const nameEl = td.querySelector('a, span.no-link');
           const name = nameEl ? nameEl.textContent : '';
+          const existingNotesBtn = td.querySelector('.notes-btn');
           if (url) {{
-            td.innerHTML = `<a href="${{url}}" target="_blank" rel="noopener">${{name}}</a>`;
+            td.innerHTML = `<a href="${{url}}" target="_blank" rel="noopener">${{name}}</a> `;
           }} else {{
-            td.innerHTML = `<span class="no-link">${{name}}</span><span class="no-link-tag">no external link</span>`;
+            td.innerHTML = `<span class="no-link">${{name}}</span><span class="no-link-tag">no external link</span> `;
           }}
           // re-append the link button
           const newBtn = document.createElement('button');
@@ -848,6 +880,10 @@ PAGE_TEMPLATE = """<!doctype html>
           newBtn.textContent = url ? '✏ linked' : '🔗';
           newBtn.addEventListener('click', () => openModal(newBtn));
           td.appendChild(newBtn);
+          if (existingNotesBtn) {{
+            td.appendChild(document.createTextNode(' '));
+            td.appendChild(existingNotesBtn);
+          }}
         }}
         showToast(url ? '✓ URL saved — regenerated HTML' : '✓ URL cleared');
         closeModal();
@@ -965,7 +1001,7 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set) -> str:
     pid = p.get("id") or 0
     is_solved = str(pid) in solved_pids
     link_btn_class = "btn-link linked" if primary else "btn-link"
-    link_btn_label = "\\u270f linked" if primary else "\\U0001f517"
+    link_btn_label = "\u270f linked" if primary else "\U0001f517"
     link_btn = (
         f'<button class="{link_btn_class}" data-pid="{pid}"'
         f' data-url="{_h(primary or "")}"'
@@ -984,13 +1020,14 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set) -> str:
         + (' checked' if is_solved else '') + '>'
     )
 
+    row_cls = "problem is-solved" if is_solved else "problem"
     return (
-        f'<tr class="problem" data-title="{_h(title.lower())}"'
+        f'<tr class="{row_cls}" data-title="{_h(title.lower())}"'
         f' data-pid="{pid}"'
         f' data-diff="{_h(diff)}" data-full-title="{_h(title)}"'
         + (' data-solved="true"' if is_solved else '') + '>'
         f'<td class="solved-col">{solved_cb}</td>'
-        f"<td>{idx}</td>"
+        f'<td class="idx-col">{idx}</td>'
         f"<td>{title_link}{host_html} {link_btn} {notes_btn}</td>"
         f'<td class="extras">{" ".join(extras)}</td>'
         f'<td class="diff">{diff_html}</td>'
@@ -1007,12 +1044,15 @@ def _lecture_html(lec: dict[str, Any], solved_pids: set) -> str:
     lecture_title = _h(lec.get('lecture_title') or '')
     n_problems = len(problems)
     n_solved = sum(1 for p in problems if str(p.get('id', '')) in solved_pids)
+    n_unsolved = n_problems - n_solved
     is_complete = n_problems > 0 and n_solved == n_problems
+    lec_cls = "lecture complete" if is_complete else "lecture"
     return (
-        f'<details class="lecture" data-lecture-no="{lecture_no}" open>'
+        f'<details class="{lec_cls}" data-lecture-no="{lecture_no}"'
+        + (' data-complete="true"' if is_complete else '') + ' open>'
         f"<summary>"
         f'<span class="lecture-lecture">Lecture {lecture_no} · {lecture_title}</span>'
-        f'<span class="lecture-progress">{n_solved}/{n_problems} solved</span>'
+        f'<span class="lecture-progress">{n_solved}/{n_problems} solved · {n_unsolved} unsolved</span>'
         f"</summary>"
         f'<div class="lecture-content">'
         f"<table>{rows}</table>"
@@ -1028,20 +1068,20 @@ def _step_html(step: dict[str, Any], solved_pids: set) -> str:
     n_solved = sum(
         1 for l in lectures for p in (l.get("problems") or []) if str(p.get('id', '')) in solved_pids
     )
+    n_unsolved = n_problems - n_solved
     is_complete = n_problems > 0 and n_solved == n_problems
     step_no = step.get('step_no', 0)
     step_title = _h(step.get('step_title') or '')
-    complete_badge = '<span class="step-complete">✓ Complete</span>' if is_complete else ''
+    step_cls = "step complete" if is_complete else "step"
     return (
-        f'<details class="step" open data-step-no="{step_no}"'
-        + (' data-complete="true"' if is_complete else '')
-        + (f' class="complete"' if is_complete else '') + '>'
+        f'<details class="{step_cls}" open data-step-no="{step_no}"'
+        + (' data-complete="true"' if is_complete else '') + '>'
         f"<summary>"
         f"<span>Step {step_no} · {step_title}</span>"
         f'<span class="step-meta">'
         f'<span class="step-progress">{n_solved}/{n_problems} solved</span>'
-        f'<span class="step-count">{n_problems} problems</span>'
-        f'{complete_badge}'
+        f'<span class="step-count">{n_unsolved} unsolved</span>'
+        f'<span class="step-complete">✓ Complete</span>'
         f"</span>"
         f"</summary>"
         f"{lectures_html}"
