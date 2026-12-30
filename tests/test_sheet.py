@@ -88,9 +88,12 @@ class GenerateHtmlTests(unittest.TestCase):
             self.assertIn("Two &lt;Sum&gt; &amp; Friends", html_out)
             self.assertIn('<td class="title-col">', html_out)
             self.assertIn("0/3 solved", html_out)
-            self.assertIn("3 unsolved", html_out)
-            self.assertIn("0/2 solved · 2 unsolved", html_out)
-            self.assertIn("0/1 solved · 1 unsolved", html_out)
+            self.assertIn("3 left", html_out)
+            self.assertIn("0/2 solved · 2 left", html_out)
+            self.assertIn("0/1 solved · 1 left", html_out)
+            self.assertIn('id="sheet-bar-fill"', html_out)
+            self.assertIn("step-bar-fill", html_out)
+            self.assertIn("lecture-bar-fill", html_out)
             self.assertNotIn("\\u270f", html_out)
             self.assertNotIn("\\U0001f517", html_out)
 
@@ -106,9 +109,10 @@ class GenerateHtmlTests(unittest.TestCase):
             html_out = generate_html.build(p_path, prog_path)
             self.assertEqual(html_out.count('data-solved="true"'), 1)
             self.assertIn("1/3 solved", html_out)
-            self.assertIn("2 unsolved", html_out)
+            self.assertIn("2 left", html_out)
             self.assertIn('<details class="lecture complete" data-lecture-no="2" open>', html_out)
-            self.assertIn("1/1 solved · 0 unsolved", html_out)
+            self.assertIn("1/1 solved · 0 left", html_out)
+            self.assertIn("width: 100.0%", html_out)
 
     def test_load_progress_raises_on_corrupt_json(self):
         with tempfile.TemporaryDirectory() as tmp:

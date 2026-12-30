@@ -101,6 +101,8 @@ class Elem {
     }
     return node;
   }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k] ?? null; }
   addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
   async dispatchEvent(ev) {
     for (const fn of (this.listeners[ev] || [])) {
@@ -275,30 +277,36 @@ function assertEq(actual, expected, msg) {
 const flush = () => new Promise(r => setImmediate(r));
 
 async function main() {
-  // TEST 1: Progress-free static build starts cleanly at 0/474
+  // TEST 1: Progress-free static build starts cleanly at 0/474 with progress bars at 0%
   const storage = {};
   let s = runSession(storage);
-  assertEq(s.document.getElementById('solved-count').textContent, '0 solved · 474 unsolved', 'progress-free start');
+  assertEq(s.document.getElementById('solved-count').textContent, '0 / 474 solved', 'progress-free start');
+  assertEq(s.document.getElementById('sheet-left-count').textContent, '474 left', 'initial left count');
+  assertEq(s.document.getElementById('sheet-pct').textContent, '0.0%', 'initial pct');
+  assertEq(s.document.getElementById('sheet-bar-fill').style.width, '0%', 'initial bar width');
   const step1 = s.document.querySelectorAll('details.step')[0];
   const lec1 = step1.querySelectorAll('details.lecture')[0];
   const lec2 = step1.querySelectorAll('details.lecture')[1];
-  assertEq(lec1.querySelector(':scope > summary .lecture-progress').textContent, '0/9 solved · 9 unsolved', 'lec1 initial');
+  assertEq(lec1.querySelector(':scope > summary .lecture-progress').textContent, '0/9 solved · 9 left', 'lec1 initial');
   assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '0/54 solved', 'step1 initial');
-  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '54 unsolved', 'step1 unsolved initial');
+  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '54 left', 'step1 left initial');
 
-  // TEST 2: Tick checkboxes -> live counts, completion highlight, reload persistence
+  // TEST 2: Tick checkboxes -> live counts, progress bars, completion highlight, reload persistence
   const lec2Cbs = lec2.querySelectorAll('input.solved-cb');
   assertEq(lec2Cbs.length, 2, 'lec2 has 2 checkboxes');
   lec2Cbs[0].checked = true;
   await lec2Cbs[0].dispatchEvent('change');
-  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 unsolved', 'lec2 after 1 tick');
+  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 left', 'lec2 after 1 tick');
+  assertEq(lec2.querySelector(':scope > summary .lecture-bar-fill').style.width, '50%', 'lec2 bar at 50%');
   assertEq(lec2.classList.contains('complete'), false, 'lec2 not complete yet');
   lec2Cbs[1].checked = true;
   await lec2Cbs[1].dispatchEvent('change');
-  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '2/2 solved · 0 unsolved', 'lec2 complete');
+  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '2/2 solved · 0 left', 'lec2 complete');
+  assertEq(lec2.querySelector(':scope > summary .lecture-bar-fill').style.width, '100%', 'lec2 bar at 100%');
   assertEq(lec2.classList.contains('complete'), true, 'lec2 complete class ON');
   assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '2/54 solved', 'step1 after 2 ticks');
-  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '52 unsolved', 'step1 unsolved after 2 ticks');
+  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '52 left', 'step1 left after 2 ticks');
+  assertEq(step1.querySelector(':scope > summary .step-bar-fill').style.width, '3.7%', 'step1 bar at 3.7%');
 
   // Reload & verify persistence + uncheck
   s = runSession(storage);
@@ -309,8 +317,9 @@ async function main() {
   rLec2Cbs[0].checked = false;
   await rLec2Cbs[0].dispatchEvent('change');
   assertEq(rLec2.classList.contains('complete'), false, 'lec2 incomplete after uncheck');
-  assertEq(rLec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 unsolved', 'lec2 count after uncheck');
-  assertEq(s.document.getElementById('solved-count').textContent, '1 solved · 473 unsolved', 'header after uncheck');
+  assertEq(rLec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 left', 'lec2 count after uncheck');
+  assertEq(s.document.getElementById('solved-count').textContent, '1 / 474 solved', 'header after uncheck');
+  assertEq(s.document.getElementById('sheet-left-count').textContent, '473 left', 'left count after uncheck');
 
   // TEST 3: Online hydration via GET /api/progress + rollback on PATCH error
   const onlineStorage = {};
@@ -330,10 +339,11 @@ async function main() {
   s = runSession(onlineStorage, mockFetch);
   await flush();
   await flush();
-  assertEq(s.document.getElementById('solved-count').textContent, '1 solved · 473 unsolved', 'hydrated from GET /api/progress');
+  assertEq(s.document.getElementById('solved-count').textContent, '1 / 474 solved', 'hydrated from GET /api/progress');
+  assertEq(s.document.getElementById('sheet-left-count').textContent, '473 left', 'hydrated left count');
   const oStep1 = s.document.querySelectorAll('details.step')[0];
   const oLec1 = oStep1.querySelectorAll('details.lecture')[0];
-  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 unsolved', 'hydrated lec1');
+  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 left', 'hydrated lec1');
 
   // Failing PATCH rolls back checkbox + counts
   const oCbs = oLec1.querySelectorAll('input.solved-cb');
@@ -341,7 +351,7 @@ async function main() {
   await oCbs[1].dispatchEvent('change');
   await flush();
   assertEq(oCbs[1].checked, false, 'failed PATCH rolled back checkbox');
-  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 unsolved', 'failed PATCH rolled back lec1 count');
+  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 left', 'failed PATCH rolled back lec1 count');
   assertEq(s.document.getElementById('toast').textContent, 'disk full', 'failed PATCH showed error toast');
 
   // TEST 4: Inline link modal rejects javascript: URL and safely renders DOM without XSS
@@ -362,13 +372,24 @@ async function main() {
   assertEq(titleTd.querySelector('.host').textContent, 'LeetCode', 'host span preserved/updated');
   assertEq(Boolean(titleTd.querySelector('.notes-btn')), true, 'notes button preserved');
 
-  // TEST 5: Filter chips stay independent
-  const unsolvedChip = s.document.querySelectorAll('.filter-chip')[1];
+  // TEST 5: Filter chips (All / Solved / Unsolved + Difficulty) & Collapse/Expand All
+  const solvedChip = s.document.querySelectorAll('.filter-chip')[1];
+  const unsolvedChip = s.document.querySelectorAll('.filter-chip')[2];
   const easyChip = s.document.querySelectorAll('.diff-chip')[1];
+  await solvedChip.click();
+  assertEq(s.document.querySelectorAll('tr.problem:not(.hidden)').length, 1, 'Solved filter shows exactly 1 solved problem');
   await unsolvedChip.click();
   await easyChip.click();
   assertEq(unsolvedChip.classList.contains('active'), true, 'Unsolved chip stays active');
   assertEq(easyChip.classList.contains('active'), true, 'Easy chip active');
+
+  const toggleAllBtn = s.document.getElementById('btn-toggle-all');
+  await toggleAllBtn.click();
+  assertEq(toggleAllBtn.textContent, 'Expand All', 'Collapse All toggles label to Expand All');
+  assertEq(oStep1.open, false, 'Step 1 collapsed');
+  await toggleAllBtn.click();
+  assertEq(toggleAllBtn.textContent, 'Collapse All', 'Expand All toggles label back');
+  assertEq(oStep1.open, true, 'Step 1 expanded');
 
   console.log('ALL 5 VIEWER DOM TESTS PASSED!');
 }

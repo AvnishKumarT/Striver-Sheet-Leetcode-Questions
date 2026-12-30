@@ -22,20 +22,15 @@ Harden the Striver A2Z sheet viewer and local API server based on the Senior Eng
 - [x] Committed and pushed as Commit 1
 
 ### Phase 2: YouTube Video Enrichment
-- [ ] Task 2: Enrich the 73 problems missing `youtube_url` in `problems.json` using `_codolio_sheet.json` + Striver TakeUForward playlists / relevant YouTube tutorials, validate all URLs, and regenerate `problems.html`.
-
-### Checkpoint 2: Data Integrity Gate
-- [ ] All newly added URLs validated (`youtube.com` / `youtu.be` format, non-broken)
-- [ ] Tests pass and coverage report verified
-- [ ] Committed and pushed as Commit 2
+- [~] Task 2: Enrich the 73 problems missing `youtube_url` in `problems.json` (skipped per user request for now).
 
 ### Phase 3: Visual Progress Bars & Aesthetic UI Upgrade
-- [ ] Task 3: Redesign header, controls, complete-sheet progress dashboard bar, per-step and per-lecture visual progress bars (`14/15 solved · 1 left`), symmetrical cards, YouTube link pills, and responsive layout.
+- [x] Task 3: Redesign header, controls, complete-sheet progress dashboard bar, per-step and per-lecture visual progress bars (`14/15 solved · 1 left`), symmetrical cards, YouTube link pills, and responsive layout.
 
 ### Checkpoint 3: Visual UI Approval Gate
-- [ ] Capture BEFORE vs AFTER screenshots (desktop 1440px, mobile 390px, dark/light mode)
-- [ ] Present screenshots to user and receive explicit approval
-- [ ] All tests pass; committed and pushed as Commit 3
+- [x] Capture BEFORE vs AFTER screenshots (desktop 1440px, mobile 390px)
+- [x] Present screenshots to user and receive explicit approval
+- [x] All tests pass; committed and pushed as Commit 3
 
 ### Phase 4: Per-Question Notes Section
 - [ ] Task 4: Build an inline expandable per-question Notes section with visual note-presence indicators, `PATCH /api/notes` persistence to `progress.json` + `localStorage` fallback, and notes filter/revision support.

@@ -60,16 +60,19 @@
     toastTimer = setTimeout(() => { t.className = ''; }, 3500);
   }
 
-  /* ── filter ── */
+  /* ── filter & expand/collapse all ── */
   const q = document.getElementById('q');
   const filterChips = document.querySelectorAll('.filter-chip');
   const diffChips = document.querySelectorAll('.diff-chip');
+  const emptyState = document.getElementById('empty-state');
+  const toggleAllBtn = document.getElementById('btn-toggle-all');
   let activeDiff = 'all';
   let activeFilter = 'all';
 
   const applyFilter = ({ expandMatches = false } = {}) => {
     const term = q.value.trim().toLowerCase();
-    const filterUnsolved = activeFilter === 'unsolved';
+    let visibleCount = 0;
+
     document.querySelectorAll('tr.problem').forEach(tr => {
       const title = tr.dataset.title || '';
       const diff = tr.dataset.diff || '';
@@ -77,18 +80,27 @@
       const isSolved = cb ? cb.checked : tr.classList.contains('is-solved');
       const titleOk = !term || title.includes(term);
       const diffOk = activeDiff === 'all' || diff === activeDiff;
-      const filterOk = !filterUnsolved || !isSolved;
-      tr.classList.toggle('hidden', !(titleOk && diffOk && filterOk));
+      const filterOk =
+        activeFilter === 'all' ||
+        (activeFilter === 'solved' && isSolved) ||
+        (activeFilter === 'unsolved' && !isSolved);
+      const visible = titleOk && diffOk && filterOk;
+      tr.classList.toggle('hidden', !visible);
+      if (visible) visibleCount += 1;
     });
+
     document.querySelectorAll('details.lecture').forEach(lec => {
       const any = lec.querySelectorAll('tr.problem:not(.hidden)').length > 0;
       lec.classList.toggle('hidden', !any);
     });
+
     document.querySelectorAll('details.step').forEach(step => {
       const any = step.querySelectorAll('details.lecture:not(.hidden)').length > 0;
       step.classList.toggle('hidden', !any);
       if (expandMatches && any && term) step.open = true;
     });
+
+    if (emptyState) emptyState.classList.toggle('show', visibleCount === 0);
   };
 
   q.addEventListener('input', () => applyFilter({ expandMatches: true }));
@@ -105,26 +117,42 @@
     applyFilter();
   }));
 
-  /* ── progress calculation ── */
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', () => {
+      const steps = [...document.querySelectorAll('details.step:not(.hidden)')];
+      const anyOpen = steps.some(s => s.open);
+      const targetOpen = !anyOpen;
+      steps.forEach(s => { s.open = targetOpen; });
+      document.querySelectorAll('details.lecture:not(.hidden)').forEach(l => { l.open = targetOpen; });
+      toggleAllBtn.textContent = targetOpen ? 'Collapse All' : 'Expand All';
+    });
+  }
+
+  /* ── progress calculation & visual bars ── */
   function computeProgress(container) {
     const total = container.querySelectorAll('input.solved-cb').length;
     const solved = container.querySelectorAll('input.solved-cb:checked').length;
     const unsolved = total - solved;
+    const pct = total > 0 ? Math.round((1000 * solved) / total) / 10 : 0;
     const isComplete = total > 0 && solved === total;
-    return { total, solved, unsolved, isComplete };
+    return { total, solved, unsolved, pct, isComplete };
   }
 
   function updateLectureProgress(lec) {
-    const { total, solved, unsolved, isComplete } = computeProgress(lec);
+    const { total, solved, unsolved, pct, isComplete } = computeProgress(lec);
     lec.classList.toggle('complete', isComplete);
     const progressEl = lec.querySelector(':scope > summary .lecture-progress');
     if (progressEl) {
-      progressEl.textContent = solved + '/' + total + ' solved · ' + unsolved + ' unsolved';
+      progressEl.textContent = solved + '/' + total + ' solved · ' + unsolved + ' left';
+    }
+    const barFill = lec.querySelector(':scope > summary .lecture-bar-fill');
+    if (barFill) {
+      barFill.style.width = pct + '%';
     }
   }
 
   function updateStepProgress(step) {
-    const { total, solved, unsolved, isComplete } = computeProgress(step);
+    const { total, solved, unsolved, pct, isComplete } = computeProgress(step);
     step.classList.toggle('complete', isComplete);
     const progressEl = step.querySelector(':scope > summary .step-progress');
     if (progressEl) {
@@ -132,7 +160,11 @@
     }
     const countEl = step.querySelector(':scope > summary .step-count');
     if (countEl) {
-      countEl.textContent = unsolved + ' unsolved';
+      countEl.textContent = unsolved + ' left';
+    }
+    const barFill = step.querySelector(':scope > summary .step-bar-fill');
+    if (barFill) {
+      barFill.style.width = pct + '%';
     }
   }
 
@@ -143,34 +175,40 @@
     if (stepDetails) updateStepProgress(stepDetails);
   }
 
-  function updateSolvedCount() {
-    const el = document.getElementById('solved-count');
-    if (!el) return;
-    const { total, solved, unsolved } = computeProgress(document);
-    el.textContent = solved + ' solved · ' + unsolved + ' unsolved';
-  }
+  function updateSheetDashboard() {
+    const { total, solved, unsolved, pct } = computeProgress(document);
+    const solvedEl = document.getElementById('solved-count');
+    if (solvedEl) solvedEl.textContent = solved + ' / ' + total + ' solved';
+    const leftEl = document.getElementById('sheet-left-count');
+    if (leftEl) leftEl.textContent = unsolved + ' left';
+    const pctEl = document.getElementById('sheet-pct');
+    if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
+    const barFill = document.getElementById('sheet-bar-fill');
+    if (barFill) barFill.style.width = pct + '%';
+    const progressBar = document.getElementById('sheet-progressbar');
+    if (progressBar) progressBar.setAttribute('aria-valuenow', String(solved));
 
-  const statusBar = document.getElementById('sheet-status-bar');
-  function updateStatusBar() {
-    if (!statusBar) return;
-    const { total, solved } = computeProgress(document);
-    const overallPct = total > 0 ? Math.round(100 * solved / total) : 0;
-    const linkedCount = document.body.dataset.withLink || '0';
-    const totalProblems = document.body.dataset.totalProblems || String(total);
-    const pctVal = document.body.dataset.pctLink || '0';
-
-    statusBar.innerHTML =
-      '<div style="font-weight:600;margin-bottom:0.25rem;">Sheet Progress</div>' +
-      '<div>Solved: <strong>' + solved + '/' + total + '</strong> (' + overallPct + '%)</div>' +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">' +
-        linkedCount + '/' + totalProblems + ' linked · ' + pctVal + '%</div>';
+    // Easy / Medium / Hard breakdown
+    const diffs = { Easy: [0, 0], Medium: [0, 0], Hard: [0, 0] };
+    document.querySelectorAll('tr.problem').forEach(tr => {
+      const d = tr.dataset.diff;
+      if (!diffs[d]) return;
+      diffs[d][1] += 1;
+      const cb = tr.querySelector('input.solved-cb');
+      if (cb && cb.checked) diffs[d][0] += 1;
+    });
+    const easyEl = document.getElementById('diff-easy-stat');
+    if (easyEl) easyEl.textContent = diffs.Easy[0] + '/' + diffs.Easy[1];
+    const medEl = document.getElementById('diff-medium-stat');
+    if (medEl) medEl.textContent = diffs.Medium[0] + '/' + diffs.Medium[1];
+    const hardEl = document.getElementById('diff-hard-stat');
+    if (hardEl) hardEl.textContent = diffs.Hard[0] + '/' + diffs.Hard[1];
   }
 
   function updateAllProgress() {
     document.querySelectorAll('details.lecture').forEach(updateLectureProgress);
     document.querySelectorAll('details.step').forEach(updateStepProgress);
-    updateSolvedCount();
-    updateStatusBar();
+    updateSheetDashboard();
   }
 
   /* ── solved state management ── */
@@ -217,9 +255,8 @@
       saveStoredSolved(solvedSet);
 
       updateSectionCompletion(tr);
-      updateSolvedCount();
-      updateStatusBar();
-      if (activeFilter === 'unsolved') applyFilter();
+      updateSheetDashboard();
+      if (activeFilter !== 'all') applyFilter();
 
       if (apiOnline) {
         try {
@@ -237,15 +274,13 @@
             throw new Error(errMsg);
           }
         } catch (err) {
-          // Roll back UI + localStorage on server sync failure
           applySolvedState(tr, prevSolved);
           if (prevSolved) solvedSet.add(pid);
           else solvedSet.delete(pid);
           saveStoredSolved(solvedSet);
           updateSectionCompletion(tr);
-          updateSolvedCount();
-          updateStatusBar();
-          if (activeFilter === 'unsolved') applyFilter();
+          updateSheetDashboard();
+          if (activeFilter !== 'all') applyFilter();
           showToast(err && err.message ? err.message : 'Failed to sync progress', 'error');
         }
       }
@@ -326,8 +361,10 @@
     } catch {
       apiOnline = false;
     }
-    const banner = document.getElementById('offline-banner');
-    if (banner) banner.style.display = apiOnline ? 'none' : 'block';
+    const pill = document.getElementById('api-status-pill');
+    const pillText = document.getElementById('api-status-text');
+    if (pill) pill.classList.toggle('online', apiOnline);
+    if (pillText) pillText.textContent = apiOnline ? 'API connected' : 'Local browser storage';
     if (apiOnline && !serverHydrated) {
       await hydrateFromServer();
     }
@@ -368,12 +405,10 @@
     const titleText = tr.dataset.fullTitle || '';
     const notesBtn = td.querySelector('.notes-btn');
 
-    // Update existing button in place
     btn.dataset.url = url;
     btn.textContent = url ? '✏ linked' : '🔗';
     btn.classList.toggle('linked', Boolean(url));
 
-    // Rebuild cell children purely via DOM APIs (zero innerHTML)
     const nodes = [];
     if (url) {
       const a = document.createElement('a');
@@ -458,9 +493,9 @@
   const pushStatus = document.getElementById('push-status');
 
   pushBtn.addEventListener('click', async () => {
-    if (!apiOnline) { showToast('API server offline', 'error'); return; }
+    if (!apiOnline) { showToast('Run python api_server.py to push to GitHub', 'error'); return; }
     pushBtn.disabled = true;
-    pushBtn.textContent = '⏳ Pushing…';
+    pushBtn.textContent = 'Pushing…';
     pushStatus.textContent = '';
     try {
       const r = await fetch(API + '/api/push', {
@@ -471,17 +506,17 @@
       const data = await r.json();
       if (r.ok) {
         showToast('✓ Pushed to origin/main — Vercel deploying…');
-        pushStatus.textContent = 'Last push: ' + new Date().toLocaleTimeString();
+        pushStatus.textContent = 'Pushed ' + new Date().toLocaleTimeString();
       } else {
         showToast((data && data.error) || 'Push failed', 'error');
-        pushStatus.textContent = 'Push failed — check console';
+        pushStatus.textContent = 'Push failed';
         console.error(data && data.error);
       }
     } catch {
       showToast('Could not reach API server', 'error');
     } finally {
       pushBtn.disabled = false;
-      pushBtn.textContent = '🚀 Push to GitHub';
+      pushBtn.textContent = 'Push to GitHub';
     }
   });
 })();

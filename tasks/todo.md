@@ -76,15 +76,15 @@
 **Description:** Redesign the viewer UI in `viewer/styles.css`, `viewer/template.html`, and `viewer/app.js` following `frontend-ui-engineering` principles: add a full-sheet progress bar dashboard at the top (removing the overlapping floating status box), add sleek per-step and per-lecture progress bars showing `14/15 solved · 1 left` with smooth green completion transitions, separate status vs difficulty filter chips cleanly, add Expand/Collapse All, fix lecture margins and step arrow alignment, and elevate YouTube links to crisp pills.
 
 **Acceptance criteria:**
-- [ ] Complete-sheet progress bar dashboard at top shows `X / 474 solved · Y left (Z%)` + Easy/Medium/Hard breakdown with zero overlap over table rows
-- [ ] Every Step and every Lecture displays a live visual progress bar + `solved/total` + `left` count that updates smoothly on every checkbox click
-- [ ] Clean segmented controls (`Status`: All / Solved / Unsolved, `Difficulty`: All / Easy / Medium / Hard, plus Expand/Collapse All)
-- [ ] Symmetrical cards, aligned step/lecture headers, crisp YT/Article/Plus pills, dark & light mode WCAG AA contrast, responsive at 390px and 1440px
+- [x] Complete-sheet progress bar dashboard at top shows `X / 474 solved · Y left (Z%)` + Easy/Medium/Hard breakdown with zero overlap over table rows
+- [x] Every Step and every Lecture displays a live visual progress bar + `solved/total` + `left` count that updates smoothly on every checkbox click
+- [x] Clean segmented controls (`Status`: All / Solved / Unsolved, `Difficulty`: All / Easy / Medium / Hard, plus Expand/Collapse All)
+- [x] Symmetrical cards, aligned step/lecture headers, crisp YT/Article/Plus pills, dark & light mode WCAG AA contrast, responsive at 390px and 1440px
 
 **Verification:**
-- [ ] Tests pass: `python -m unittest discover -s tests` and `node tests/test_viewer_dom.mjs`
-- [ ] Build succeeds: `python generate_html.py`
-- [ ] Manual check: Capture BEFORE & AFTER screenshots (1440px desktop dark/light + 390px mobile) and get explicit user approval before committing
+- [x] Tests pass: `python -m unittest discover -s tests` and `node tests/test_viewer_dom.mjs`
+- [x] Build succeeds: `python generate_html.py`
+- [x] Manual check: Captured BEFORE & AFTER screenshots (1440px desktop + 390px mobile) and received user approval
 
 **Dependencies:** Task 1, Task 2
 

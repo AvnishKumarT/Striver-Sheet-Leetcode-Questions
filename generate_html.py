@@ -51,6 +51,10 @@ def _pid_str(p: dict[str, Any]) -> str:
     return str(pid) if pid is not None else ""
 
 
+def _pct(solved: int, total: int) -> float:
+    return round(100.0 * solved / total, 1) if total else 0.0
+
+
 def _host(url: str) -> str:
     """Return a short host label like 'LeetCode' or 'GFG' for the link."""
     if not url:
@@ -92,13 +96,13 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
     extras: list[str] = []
     yt = _safe_url(p.get("youtube_url"))
     if yt:
-        extras.append(f'<a href="{_h(yt)}" target="_blank" rel="noopener">YT</a>')
+        extras.append(f'<a class="res-pill yt" href="{_h(yt)}" target="_blank" rel="noopener">\u25b6 YT</a>')
     art = _safe_url(p.get("article_url"))
     if art and art != primary:
-        extras.append(f'<a href="{_h(art)}" target="_blank" rel="noopener">Article</a>')
+        extras.append(f'<a class="res-pill" href="{_h(art)}" target="_blank" rel="noopener">Article</a>')
     plus = _safe_url(p.get("plus_problem_url"))
     if plus and plus != primary:
-        extras.append(f'<a href="{_h(plus)}" target="_blank" rel="noopener">Plus</a>')
+        extras.append(f'<a class="res-pill" href="{_h(plus)}" target="_blank" rel="noopener">Plus</a>')
 
     diff_html = (
         f'<span class="diff-badge {diff.lower()}">{_h(diff)}</span>' if diff else ""
@@ -138,7 +142,7 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
         f'<td class="solved-col">{solved_cb}</td>'
         f'<td class="idx-col">{idx}</td>'
         f'<td class="title-col">{title_link}{host_html} {link_btn} {notes_btn}</td>'
-        f'<td class="extras">{" ".join(extras)}</td>'
+        f'<td class="extras">{"".join(extras)}</td>'
         f'<td class="diff">{diff_html}</td>'
         f"</tr>"
     )
@@ -153,14 +157,20 @@ def _lecture_html(lec: dict[str, Any], solved_pids: set[str]) -> str:
     lecture_title = _h(lec.get("lecture_title") or "")
     n_problems = len(problems)
     n_solved = sum(1 for p in problems if _pid_str(p) in solved_pids)
-    n_unsolved = n_problems - n_solved
+    n_left = n_problems - n_solved
+    pct = _pct(n_solved, n_problems)
     is_complete = n_problems > 0 and n_solved == n_problems
     lec_cls = "lecture complete" if is_complete else "lecture"
     return (
         f'<details class="{lec_cls}" data-lecture-no="{lecture_no}" open>'
         f"<summary>"
         f'<span class="lecture-lecture">Lecture {lecture_no} · {lecture_title}</span>'
-        f'<span class="lecture-progress">{n_solved}/{n_problems} solved · {n_unsolved} unsolved</span>'
+        f'<span class="lecture-meta">'
+        f'<span class="lecture-progress">{n_solved}/{n_problems} solved · {n_left} left</span>'
+        f'<span class="mini-track lecture-track" aria-hidden="true">'
+        f'<span class="mini-fill lecture-bar-fill" style="width: {pct}%"></span>'
+        f"</span>"
+        f"</span>"
         f"</summary>"
         f'<div class="lecture-content">'
         f"<table>{rows}</table>"
@@ -179,7 +189,8 @@ def _step_html(step: dict[str, Any], solved_pids: set[str]) -> str:
         for p in (l.get("problems") or [])
         if _pid_str(p) in solved_pids
     )
-    n_unsolved = n_problems - n_solved
+    n_left = n_problems - n_solved
+    pct = _pct(n_solved, n_problems)
     is_complete = n_problems > 0 and n_solved == n_problems
     step_no = step.get("step_no", 0)
     step_title = _h(step.get("step_title") or "")
@@ -187,14 +198,19 @@ def _step_html(step: dict[str, Any], solved_pids: set[str]) -> str:
     return (
         f'<details class="{step_cls}" data-step-no="{step_no}" open>'
         f"<summary>"
-        f"<span>Step {step_no} · {step_title}</span>"
+        f'<span class="step-title">Step {step_no} · {step_title}</span>'
         f'<span class="step-meta">'
+        f'<span class="step-nums">'
         f'<span class="step-progress">{n_solved}/{n_problems} solved</span>'
-        f'<span class="step-count">{n_unsolved} unsolved</span>'
-        f'<span class="step-complete">✓ Complete</span>'
+        f'<span class="step-count">{n_left} left</span>'
+        f"</span>"
+        f'<span class="mini-track" aria-hidden="true">'
+        f'<span class="mini-fill step-bar-fill" style="width: {pct}%"></span>'
+        f"</span>"
+        f'<span class="step-complete">\u2713 Complete</span>'
         f"</span>"
         f"</summary>"
-        f"{lectures_html}"
+        f'<div class="step-body">{lectures_html}</div>'
         f"</details>"
     )
 
@@ -232,8 +248,21 @@ def build(problems_path: Path, progress_path: Path | None = None) -> str:
     total = len(all_problems)
     total_solved = sum(1 for p in all_problems if _pid_str(p) in solved_pids)
     total_unsolved = total - total_solved
+    pct_solved = _pct(total_solved, total)
     with_link = sum(1 for p in all_problems if _primary_url(p))
-    pct = round(100.0 * with_link / total, 1) if total else 0.0
+    pct_link = _pct(with_link, total)
+
+    diff_totals = {"Easy": 0, "Medium": 0, "Hard": 0}
+    diff_solved = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for p in all_problems:
+        d = p.get("difficulty") or ""
+        if d in diff_totals:
+            diff_totals[d] += 1
+            if _pid_str(p) in solved_pids:
+                diff_solved[d] += 1
+
+    scraped_raw = data.get("scraped_at", "") or ""
+    scraped_date = scraped_raw.split("T")[0] if "T" in scraped_raw else scraped_raw
 
     styles = (VIEWER_DIR / "styles.css").read_text(encoding="utf-8")
     script = (VIEWER_DIR / "app.js").read_text(encoding="utf-8")
@@ -245,11 +274,18 @@ def build(problems_path: Path, progress_path: Path | None = None) -> str:
             "__TOTAL_PROBLEMS__": str(total),
             "__TOTAL_SOLVED__": str(total_solved),
             "__TOTAL_UNSOLVED__": str(total_unsolved),
+            "__PCT_SOLVED__": f"{pct_solved:.1f}",
             "__TOTAL_LECTURES__": str(data.get("totals", {}).get("lectures", 0)),
             "__TOTAL_STEPS__": str(len(steps)),
             "__WITH_LINK__": str(with_link),
-            "__PCT_LINK__": str(pct),
-            "__SCRAPED_AT__": _h(data.get("scraped_at", "")),
+            "__PCT_LINK__": str(pct_link),
+            "__EASY_SOLVED__": str(diff_solved["Easy"]),
+            "__EASY_TOTAL__": str(diff_totals["Easy"]),
+            "__MEDIUM_SOLVED__": str(diff_solved["Medium"]),
+            "__MEDIUM_TOTAL__": str(diff_totals["Medium"]),
+            "__HARD_SOLVED__": str(diff_solved["Hard"]),
+            "__HARD_TOTAL__": str(diff_totals["Hard"]),
+            "__SCRAPED_DATE__": _h(scraped_date),
             "__BODY_HTML__": body,
         }
     )
