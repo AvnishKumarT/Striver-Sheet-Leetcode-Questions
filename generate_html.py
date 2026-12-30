@@ -80,7 +80,12 @@ def _primary_url(p: dict[str, Any]) -> str | None:
     return _safe_url(p.get("practice_url"))
 
 
-def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
+def _row_html(
+    idx: int,
+    p: dict[str, Any],
+    solved_pids: set[str],
+    notes_by_pid: dict[str, str],
+) -> str:
     title = p.get("title") or ""
     diff = p.get("difficulty") or ""
     primary = _primary_url(p)
@@ -111,18 +116,23 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
 
     pid = _pid_str(p)
     is_solved = bool(pid and pid in solved_pids)
+    note_text = notes_by_pid.get(pid, "") if pid else ""
+    has_note = bool(note_text.strip())
     link_btn_class = "btn-link linked" if primary else "btn-link"
     link_btn_label = "\u270f linked" if primary else "\U0001f517"
     link_btn = (
-        f'<button class="{link_btn_class}" data-pid="{_h(pid)}"'
+        f'<button type="button" class="{link_btn_class}" data-pid="{_h(pid)}"'
         f' data-url="{_h(primary or "")}"'
         f' title="Set / change practice URL">'
         f"{link_btn_label}</button>"
     )
 
+    notes_btn_cls = "btn-link notes-btn has-notes" if has_note else "btn-link notes-btn"
+    notes_btn_label = "\U0001f4dd Notes" if has_note else "\U0001f4dd"
     notes_btn = (
-        f'<button class="btn-link notes-btn" data-pid="{_h(pid)}"'
-        f' title="Add / edit notes">\U0001f4dd</button>'
+        f'<button type="button" class="{notes_btn_cls}" data-pid="{_h(pid)}"'
+        f' aria-expanded="false"'
+        f' title="Add / view notes">{notes_btn_label}</button>'
     )
 
     solved_cb = (
@@ -138,6 +148,7 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
         f' data-pid="{_h(pid)}"'
         f' data-diff="{_h(diff)}" data-full-title="{_h(title)}"'
         + (' data-solved="true"' if is_solved else "")
+        + (f' data-notes="{_h(note_text)}"' if has_note else "")
         + ">"
         f'<td class="solved-col">{solved_cb}</td>'
         f'<td class="idx-col">{idx}</td>'
@@ -148,10 +159,14 @@ def _row_html(idx: int, p: dict[str, Any], solved_pids: set[str]) -> str:
     )
 
 
-def _lecture_html(lec: dict[str, Any], solved_pids: set[str]) -> str:
+def _lecture_html(
+    lec: dict[str, Any],
+    solved_pids: set[str],
+    notes_by_pid: dict[str, str],
+) -> str:
     problems = lec.get("problems") or []
     rows = "".join(
-        _row_html(i, p, solved_pids) for i, p in enumerate(problems, start=1)
+        _row_html(i, p, solved_pids, notes_by_pid) for i, p in enumerate(problems, start=1)
     )
     lecture_no = lec.get("lecture_no", 0)
     lecture_title = _h(lec.get("lecture_title") or "")
@@ -179,9 +194,13 @@ def _lecture_html(lec: dict[str, Any], solved_pids: set[str]) -> str:
     )
 
 
-def _step_html(step: dict[str, Any], solved_pids: set[str]) -> str:
+def _step_html(
+    step: dict[str, Any],
+    solved_pids: set[str],
+    notes_by_pid: dict[str, str],
+) -> str:
     lectures = step.get("lectures") or []
-    lectures_html = "".join(_lecture_html(l, solved_pids) for l in lectures)
+    lectures_html = "".join(_lecture_html(l, solved_pids, notes_by_pid) for l in lectures)
     n_problems = sum(len(l.get("problems") or []) for l in lectures)
     n_solved = sum(
         1
@@ -215,18 +234,31 @@ def _step_html(step: dict[str, Any], solved_pids: set[str]) -> str:
     )
 
 
-def load_progress(progress_path: Path) -> set[str]:
-    """Load solved problem IDs from `progress_path`. Raises on invalid JSON."""
+def load_progress_details(progress_path: Path) -> tuple[set[str], dict[str, str]]:
+    """Load (solved_pids, notes_by_pid) from `progress_path`. Raises on invalid JSON."""
     if not progress_path.exists():
-        return set()
+        return set(), {}
     data = json.loads(progress_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"{progress_path} must contain a JSON object")
-    return {
-        str(pid)
-        for pid, entry in data.items()
-        if isinstance(entry, dict) and entry.get("status") == "solved"
-    }
+    solved: set[str] = set()
+    notes: dict[str, str] = {}
+    for pid, entry in data.items():
+        if not isinstance(entry, dict):
+            continue
+        pid_str = str(pid)
+        if entry.get("status") == "solved":
+            solved.add(pid_str)
+        note_val = entry.get("notes")
+        if isinstance(note_val, str) and note_val.strip():
+            notes[pid_str] = note_val
+    return solved, notes
+
+
+def load_progress(progress_path: Path) -> set[str]:
+    """Load solved problem IDs from `progress_path`. Raises on invalid JSON."""
+    solved, _ = load_progress_details(progress_path)
+    return solved
 
 
 def _render_template(tokens: dict[str, str]) -> str:
@@ -238,9 +270,12 @@ def _render_template(tokens: dict[str, str]) -> str:
 
 def build(problems_path: Path, progress_path: Path | None = None) -> str:
     data = json.loads(problems_path.read_text(encoding="utf-8"))
-    solved_pids = load_progress(progress_path) if progress_path is not None else set()
+    if progress_path is not None:
+        solved_pids, notes_by_pid = load_progress_details(progress_path)
+    else:
+        solved_pids, notes_by_pid = set(), {}
     steps = data.get("steps") or []
-    body = "".join(_step_html(s, solved_pids) for s in steps)
+    body = "".join(_step_html(s, solved_pids, notes_by_pid) for s in steps)
 
     all_problems = [
         p for s in steps for l in (s.get("lectures") or []) for p in (l.get("problems") or [])

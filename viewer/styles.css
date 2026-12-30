@@ -732,10 +732,148 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
 }
 .btn-link:hover { color: var(--link); border-color: var(--link); }
 .btn-link.linked { color: var(--easy); border-color: var(--easy-border); }
+.btn-link.notes-btn.has-notes {
+  color: var(--link);
+  border-color: rgba(88, 166, 255, 0.45);
+  background: rgba(88, 166, 255, 0.1);
+  font-weight: 500;
+}
+.btn-link.notes-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--link);
+  background: var(--panel-elevated);
+}
 .btn-link:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 
-/* ── modals ── */
-#link-overlay, #notes-overlay {
+.notes-filter-btn.active {
+  color: var(--link);
+  border-color: var(--link);
+  background: var(--panel-elevated);
+  font-weight: 600;
+}
+
+/* ── inline per-question notes drawer ── */
+tr.notes-row > td {
+  padding: 0.35rem 0.85rem 0.75rem 3.25rem;
+  background: var(--panel-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.notes-drawer {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--link);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.notes-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.notes-drawer-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.notes-drawer-status {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.notes-drawer-status.dirty { color: var(--medium); }
+.notes-drawer-status.saved { color: var(--easy); }
+
+.notes-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: 0.85rem/1.5 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  resize: vertical;
+  transition: border-color 0.15s;
+}
+.notes-textarea:focus {
+  outline: none;
+  border-color: var(--link);
+}
+
+.notes-drawer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.notes-hint {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.notes-actions {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.btn-danger-ghost {
+  padding: 0.32rem 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.btn-danger-ghost:hover {
+  color: var(--hard);
+  border-color: var(--hard-border);
+  background: var(--hard-bg);
+}
+
+.btn-notes-close {
+  padding: 0.32rem 0.7rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.btn-notes-close:hover { border-color: var(--muted); }
+
+.btn-notes-save {
+  padding: 0.34rem 0.85rem;
+  background: var(--link);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.btn-notes-save:hover { opacity: 0.88; }
+.btn-notes-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── link modal ── */
+#link-overlay {
   display: none;
   position: fixed;
   inset: 0;
@@ -745,9 +883,9 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
   justify-content: center;
   padding: 1rem;
 }
-#link-overlay.open, #notes-overlay.open { display: flex; }
+#link-overlay.open { display: flex; }
 
-#link-modal, #notes-modal {
+#link-modal {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -760,7 +898,7 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
   gap: 0.75rem;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
 }
-#link-modal h2, #notes-modal h2 { margin: 0; font-size: 1rem; }
+#link-modal h2 { margin: 0; font-size: 1rem; }
 .problem-name {
   color: var(--muted);
   font-size: 0.85rem;
@@ -769,7 +907,7 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#link-url, #notes-text {
+#link-url {
   padding: 0.55rem 0.75rem;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -778,12 +916,7 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
   font: inherit;
   width: 100%;
 }
-#notes-text {
-  min-height: 130px;
-  resize: vertical;
-  font-size: 0.9rem;
-}
-#link-url:focus, #notes-text:focus { outline: none; border-color: var(--link); }
+#link-url:focus { outline: none; border-color: var(--link); }
 
 .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
 .btn-save {
@@ -864,6 +997,7 @@ tr.hidden, .lecture-content.hidden, details.step.hidden, details.lecture.hidden 
   td.extras { display: none; }
   td.diff { width: 4.4rem; padding-right: 0.45rem; }
   td.title-col { word-break: break-word; overflow-wrap: anywhere; }
+  tr.notes-row > td { padding: 0.35rem 0.5rem 0.65rem; }
   .controls { position: static; }
   details.step > summary { flex-wrap: wrap; gap: 0.35rem 0.5rem; }
   details.lecture > summary { flex-wrap: wrap; gap: 0.3rem 0.45rem; }

@@ -24,19 +24,6 @@ __STYLES__
   </div>
 </div>
 
-<!-- ── notes modal ── -->
-<div id="notes-overlay" role="dialog" aria-modal="true" aria-labelledby="notes-title">
-  <div id="notes-modal">
-    <h2 id="notes-title">Notes</h2>
-    <p class="problem-name" id="notes-problem-name"></p>
-    <textarea id="notes-text" placeholder="Write your notes here…"></textarea>
-    <div class="modal-actions">
-      <button class="btn-cancel" id="notes-cancel">Cancel</button>
-      <button class="btn-save" id="notes-save">Save Notes</button>
-    </div>
-  </div>
-</div>
-
 <div class="page-shell">
   <header class="top-header">
     <div class="header-brand">
@@ -95,6 +82,7 @@ __STYLES__
         <button class="chip diff-chip" data-diff="Medium">Medium</button>
         <button class="chip diff-chip" data-diff="Hard">Hard</button>
       </div>
+      <button class="btn-secondary notes-filter-btn" id="btn-notes-filter" type="button" aria-pressed="false" title="Show only problems with notes">📝 Notes (0)</button>
       <button class="btn-secondary" id="btn-toggle-all" type="button">Collapse All</button>
     </div>
 

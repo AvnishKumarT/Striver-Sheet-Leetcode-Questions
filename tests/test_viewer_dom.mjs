@@ -74,6 +74,34 @@ class Elem {
   get className() { return [...this.classList.set].join(' '); }
   set className(v) { this.classList = new ClassList(String(v || '')); }
   get firstChild() { return this.children[0] || null; }
+  get nextSibling() {
+    if (!this.parentNode) return null;
+    const i = this.parentNode.children.indexOf(this);
+    return i >= 0 ? (this.parentNode.children[i + 1] || null) : null;
+  }
+  get nextElementSibling() {
+    if (!this.parentNode) return null;
+    const i = this.parentNode.children.indexOf(this);
+    for (let j = i + 1; j < this.parentNode.children.length; j += 1) {
+      if (this.parentNode.children[j].nodeType === 1) return this.parentNode.children[j];
+    }
+    return null;
+  }
+  insertBefore(node, refNode) {
+    if (node.parentNode) {
+      const oldIdx = node.parentNode.children.indexOf(node);
+      if (oldIdx !== -1) node.parentNode.children.splice(oldIdx, 1);
+    }
+    node.parentNode = this;
+    if (!refNode) {
+      this.children.push(node);
+    } else {
+      const idx = this.children.indexOf(refNode);
+      if (idx === -1) this.children.push(node);
+      else this.children.splice(idx, 0, node);
+    }
+    return node;
+  }
   get textContent() {
     if (this.children.length === 0) return this._text;
     return this.children.map(c => c.textContent).join('');
@@ -143,6 +171,11 @@ function matchesSingle(el, simple) {
   const notMatches = [...rest.matchAll(/:not\(([^)]+)\)/g)];
   for (const m of notMatches) {
     if (matchesSingle(el, m[1])) return false;
+    rest = rest.replace(m[0], '');
+  }
+  const attrMatches = [...rest.matchAll(/\[([a-zA-Z0-9_-]+)="([^"]*)"\]/g)];
+  for (const m of attrMatches) {
+    if ((el.attrs[m[1]] ?? '') !== m[2]) return false;
     rest = rest.replace(m[0], '');
   }
   if (rest.includes(':checked')) {
@@ -233,6 +266,7 @@ function runSession(storageBacking, fetchImpl = () => Promise.reject(new Error('
   const localStorage = {
     getItem: (k) => (k in storageBacking ? storageBacking[k] : null),
     setItem: (k, v) => { storageBacking[k] = String(v); },
+    removeItem: (k) => { delete storageBacking[k]; },
   };
   const document = {
     body,
@@ -334,6 +368,7 @@ async function main() {
       return { ok: true, json: async () => ({ ok: true }) };
     }
     if (url.endsWith('/api/link')) return { ok: true, json: async () => ({ ok: true }) };
+    if (url.endsWith('/api/notes')) return { ok: true, json: async () => ({ ok: true }) };
     return { ok: false, json: async () => ({ error: '404' }) };
   };
   s = runSession(onlineStorage, mockFetch);
@@ -391,7 +426,38 @@ async function main() {
   assertEq(toggleAllBtn.textContent, 'Collapse All', 'Expand All toggles label back');
   assertEq(oStep1.open, true, 'Step 1 expanded');
 
-  console.log('ALL 5 VIEWER DOM TESTS PASSED!');
+  // TEST 6: Inline per-question notes drawer, indicators, Notes filter, and clear
+  // Reset status/diff filters to All
+  await s.document.querySelectorAll('.filter-chip')[0].click();
+  await s.document.querySelectorAll('.diff-chip')[0].click();
+  const notesFilterBtn = s.document.getElementById('btn-notes-filter');
+  assertEq(notesFilterBtn.textContent, '📝 Notes (1)', 'hydrated note count from GET /api/progress');
+
+  const secondRow = oLec1.querySelectorAll('tr.problem')[1];
+  const secondNotesBtn = secondRow.querySelector('.notes-btn');
+  assertEq(secondNotesBtn.classList.contains('has-notes'), false, 'second row initially has no note');
+  await secondNotesBtn.click();
+  const notesRow = secondRow.nextElementSibling;
+  assertEq(Boolean(notesRow && notesRow.classList.contains('notes-row')), true, 'inline notes drawer inserted below row');
+  const ta = notesRow.querySelector('.notes-textarea');
+  ta.value = 'Time O(N), Space O(1) — watch edge cases';
+  await notesRow.querySelector('.btn-notes-save').click();
+  await flush();
+  assertEq(secondNotesBtn.classList.contains('has-notes'), true, 'notes button gets .has-notes indicator');
+  assertEq(secondNotesBtn.textContent, '📝 Notes', 'notes button label updated');
+  assertEq(notesFilterBtn.textContent, '📝 Notes (2)', 'notes filter count incremented to 2');
+
+  // Toggle Notes filter -> shows only the 2 problems with notes
+  await notesFilterBtn.click();
+  assertEq(s.document.querySelectorAll('tr.problem:not(.hidden)').length, 2, 'Notes filter shows exactly 2 annotated problems');
+
+  // Clear note on second row -> count drops back to 1
+  await notesRow.querySelector('.btn-danger-ghost').click();
+  await flush();
+  assertEq(secondNotesBtn.classList.contains('has-notes'), false, 'cleared note removes .has-notes');
+  assertEq(notesFilterBtn.textContent, '📝 Notes (1)', 'notes filter count drops back to 1');
+
+  console.log('ALL 6 VIEWER DOM TESTS PASSED!');
 }
 
 main().catch(err => {

@@ -111,15 +111,15 @@
 **Description:** Upgrade per-question notes into a polished, accessible inline notes section below each problem row (toggleable via a dedicated Notes button with a clear indicator when notes exist). Persist notes to both `localStorage` and `progress.json` via a new `PATCH /api/notes` endpoint in `api_server.py`, hydrate from `GET /api/progress` when local server is running, and add a filter/indicator to easily review questions with notes.
 
 **Acceptance criteria:**
-- [ ] Clicking a question's Notes button smoothly opens an inline notes editor/viewer right under that question (keyboard accessible, Esc to close, Ctrl+Enter to save)
-- [ ] Questions with saved notes show a distinct visual indicator on the Notes button
-- [ ] Notes persist to `localStorage` offline and sync to `progress.json` via `PATCH /api/notes` when `api_server.py` is online (atomic write, error toast on failure)
-- [ ] Automated tests cover `PATCH /api/notes`, `GET /api/progress` note hydration, and inline UI state
+- [x] Clicking a question's Notes button smoothly opens an inline notes editor/viewer right under that question (keyboard accessible, Esc to close, Ctrl+Enter to save)
+- [x] Questions with saved notes show a distinct visual indicator on the Notes button
+- [x] Notes persist to `localStorage` offline and sync to `progress.json` via `PATCH /api/notes` when `api_server.py` is online (atomic write, error toast on failure)
+- [x] Automated tests cover `PATCH /api/notes`, `GET /api/progress` note hydration, and inline UI state
 
 **Verification:**
-- [ ] Tests pass: `python -m unittest discover -s tests` and `node tests/test_viewer_dom.mjs`
-- [ ] Build succeeds: `python generate_html.py`
-- [ ] Manual check: Capture screenshots showing note indicators and expanded inline notes panel and get explicit user approval before committing
+- [x] Tests pass: `python -m unittest discover -s tests` and `node tests/test_viewer_dom.mjs`
+- [x] Build succeeds: `python generate_html.py`
+- [x] Manual check: Captured screenshots showing note indicators and expanded inline notes panel and received user approval
 
 **Dependencies:** Task 1, Task 3
 

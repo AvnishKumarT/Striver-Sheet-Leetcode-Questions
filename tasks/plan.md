@@ -33,12 +33,12 @@ Harden the Striver A2Z sheet viewer and local API server based on the Senior Eng
 - [x] All tests pass; committed and pushed as Commit 3
 
 ### Phase 4: Per-Question Notes Section
-- [ ] Task 4: Build an inline expandable per-question Notes section with visual note-presence indicators, `PATCH /api/notes` persistence to `progress.json` + `localStorage` fallback, and notes filter/revision support.
+- [x] Task 4: Build an inline expandable per-question Notes section with visual note-presence indicators, `PATCH /api/notes` persistence to `progress.json` + `localStorage` fallback, and notes filter/revision support.
 
 ### Checkpoint 4: Final UI Approval & Verification Gate
-- [ ] Capture screenshots showing note indicators and expanded inline notes panel
-- [ ] Present screenshots to user and receive explicit approval
-- [ ] Full test suite passes; committed and pushed as Commit 4
+- [x] Capture screenshots showing note indicators and expanded inline notes panel
+- [x] Present screenshots to user and receive explicit approval
+- [x] Full test suite passes; committed and pushed as Commit 4
 
 ## Risks and Mitigations
 

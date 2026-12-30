@@ -191,6 +191,40 @@ class ApiServerTests(unittest.TestCase):
             self.assertEqual(code, 400)
             self.assertIsNotNone(err)
 
+    def test_apply_notes_save_clear_and_preserve_solved(self):
+        # Save note on unsolved problem
+        code, err = api_server._apply_notes(102, "Use two pointers; O(n) time")
+        self.assertEqual((code, err), (200, None))
+        prog = json.loads(self.progress_path.read_text(encoding="utf-8"))
+        self.assertEqual(prog["102"]["notes"], "Use two pointers; O(n) time")
+        self.assertEqual(prog["102"]["status"], "not-started")
+        self.assertFalse((self.progress_path.with_suffix(".json.tmp")).exists())
+
+        # Clear note on unsolved problem removes entry cleanly
+        code, err = api_server._apply_notes(102, "   ")
+        self.assertEqual((code, err), (200, None))
+        prog = json.loads(self.progress_path.read_text(encoding="utf-8"))
+        self.assertNotIn("102", prog)
+
+        # Save + clear note on solved problem preserves solved status
+        api_server._apply_solved(101, True)
+        code, err = api_server._apply_notes(101, "Hash map O(n)")
+        self.assertEqual((code, err), (200, None))
+        prog = json.loads(self.progress_path.read_text(encoding="utf-8"))
+        self.assertEqual(prog["101"]["status"], "solved")
+        self.assertEqual(prog["101"]["notes"], "Hash map O(n)")
+
+        code, err = api_server._apply_notes(101, "")
+        self.assertEqual((code, err), (200, None))
+        prog = json.loads(self.progress_path.read_text(encoding="utf-8"))
+        self.assertEqual(prog["101"]["status"], "solved")
+        self.assertNotIn("notes", prog["101"])
+
+        # Unknown problem rejected
+        code, err = api_server._apply_notes(999999, "nope")
+        self.assertEqual(code, 400)
+        self.assertIsNotNone(err)
+
     def test_is_valid_int_id_rejects_booleans(self):
         self.assertTrue(api_server._is_valid_int_id(425))
         self.assertFalse(api_server._is_valid_int_id(True))

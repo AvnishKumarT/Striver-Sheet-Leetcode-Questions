@@ -64,10 +64,39 @@
   const q = document.getElementById('q');
   const filterChips = document.querySelectorAll('.filter-chip');
   const diffChips = document.querySelectorAll('.diff-chip');
+  const notesFilterBtn = document.getElementById('btn-notes-filter');
   const emptyState = document.getElementById('empty-state');
   const toggleAllBtn = document.getElementById('btn-toggle-all');
   let activeDiff = 'all';
   let activeFilter = 'all';
+  let onlyWithNotes = false;
+
+  const NOTES_PREFIX = 'striver_notes_';
+
+  function getStoredNote(pid) {
+    try {
+      const val = localStorage.getItem(NOTES_PREFIX + pid);
+      if (val !== null) return val;
+    } catch {}
+    const tr = document.querySelector('tr.problem[data-pid="' + pid + '"]');
+    return tr && tr.dataset.notes ? tr.dataset.notes : '';
+  }
+
+  function setStoredNote(pid, text) {
+    try {
+      if (text.trim()) localStorage.setItem(NOTES_PREFIX + pid, text);
+      else localStorage.removeItem(NOTES_PREFIX + pid);
+      return true;
+    } catch {
+      showToast('Could not save notes to browser storage', 'error');
+      return false;
+    }
+  }
+
+  function hasNoteForRow(tr) {
+    const pid = tr.dataset.pid;
+    return Boolean(pid && getStoredNote(pid).trim().length > 0);
+  }
 
   const applyFilter = ({ expandMatches = false } = {}) => {
     const term = q.value.trim().toLowerCase();
@@ -84,8 +113,13 @@
         activeFilter === 'all' ||
         (activeFilter === 'solved' && isSolved) ||
         (activeFilter === 'unsolved' && !isSolved);
-      const visible = titleOk && diffOk && filterOk;
+      const notesOk = !onlyWithNotes || hasNoteForRow(tr);
+      const visible = titleOk && diffOk && filterOk && notesOk;
       tr.classList.toggle('hidden', !visible);
+      const next = tr.nextElementSibling;
+      if (next && next.classList.contains('notes-row')) {
+        next.classList.toggle('hidden', !visible);
+      }
       if (visible) visibleCount += 1;
     });
 
@@ -116,6 +150,14 @@
     activeDiff = c.dataset.diff;
     applyFilter();
   }));
+  if (notesFilterBtn) {
+    notesFilterBtn.addEventListener('click', () => {
+      onlyWithNotes = !onlyWithNotes;
+      notesFilterBtn.classList.toggle('active', onlyWithNotes);
+      notesFilterBtn.setAttribute('aria-pressed', String(onlyWithNotes));
+      applyFilter();
+    });
+  }
 
   if (toggleAllBtn) {
     toggleAllBtn.addEventListener('click', () => {
@@ -287,51 +329,196 @@
     });
   });
 
-  /* ── notes modal ── */
-  const notesOverlay = document.getElementById('notes-overlay');
-  const notesName = document.getElementById('notes-problem-name');
-  const notesText = document.getElementById('notes-text');
-  const notesSaveBtn = document.getElementById('notes-save');
-  const notesCancelBtn = document.getElementById('notes-cancel');
-  let currentNotesPid = null;
+  /* ── inline per-question notes drawer ── */
+  function updateNoteIndicator(tr) {
+    const pid = tr.dataset.pid;
+    const btn = tr.querySelector('.notes-btn');
+    if (!pid || !btn) return;
+    const note = getStoredNote(pid);
+    const hasNote = note.trim().length > 0;
+    btn.classList.toggle('has-notes', hasNote);
+    btn.textContent = hasNote ? '📝 Notes' : '📝';
+    const preview = hasNote ? note.trim().split('\n')[0].slice(0, 80) : 'Add notes';
+    btn.title = preview;
+  }
 
-  function openNotesModal(btn) {
-    currentNotesPid = parseInt(btn.dataset.pid, 10);
-    const tr = btn.closest('tr');
-    notesName.textContent = tr ? tr.dataset.fullTitle : '';
-    try {
-      notesText.value = localStorage.getItem('striver_notes_' + currentNotesPid) || '';
-    } catch {
-      notesText.value = '';
+  function refreshAllNoteIndicators() {
+    let count = 0;
+    document.querySelectorAll('tr.problem').forEach(tr => {
+      updateNoteIndicator(tr);
+      if (hasNoteForRow(tr)) count += 1;
+    });
+    if (notesFilterBtn) {
+      notesFilterBtn.textContent = '📝 Notes (' + count + ')';
     }
-    notesOverlay.classList.add('open');
-    notesText.focus();
   }
 
-  function closeNotesModal() {
-    notesOverlay.classList.remove('open');
-    currentNotesPid = null;
+  function closeInlineNotes(tr) {
+    const next = tr.nextElementSibling;
+    if (next && next.classList.contains('notes-row')) {
+      next.parentNode.removeChild(next);
+    }
+    const btn = tr.querySelector('.notes-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
-  notesOverlay.addEventListener('click', e => { if (e.target === notesOverlay) closeNotesModal(); });
-  notesCancelBtn.addEventListener('click', closeNotesModal);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotesModal(); });
+  async function persistNote(pid, text, tr, statusEl, saveBtnEl) {
+    setStoredNote(pid, text);
+    tr.dataset.notes = text;
+    updateNoteIndicator(tr);
+    refreshAllNoteIndicators();
+    if (onlyWithNotes) applyFilter();
 
-  notesSaveBtn.addEventListener('click', () => {
-    if (currentNotesPid) {
+    if (apiOnline) {
+      if (saveBtnEl) saveBtnEl.disabled = true;
       try {
-        localStorage.setItem('striver_notes_' + currentNotesPid, notesText.value);
-        showToast('Notes saved');
-      } catch {
-        showToast('Could not save notes to browser storage', 'error');
+        const r = await fetch(API + '/api/notes', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ problem_id: parseInt(pid, 10), notes: text }),
+        });
+        if (!r.ok) {
+          let errMsg = 'Saved locally, but server sync failed';
+          try {
+            const data = await r.json();
+            if (data && data.error) errMsg = data.error;
+          } catch {}
+          throw new Error(errMsg);
+        }
+        if (statusEl) {
+          statusEl.textContent = text.trim() ? 'Saved & synced to progress.json' : 'Cleared & synced';
+          statusEl.className = 'notes-drawer-status saved';
+        }
+        showToast(text.trim() ? '✓ Notes saved' : '✓ Notes cleared');
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'Saved in browser (sync failed)';
+          statusEl.className = 'notes-drawer-status dirty';
+        }
+        showToast(err && err.message ? err.message : 'Failed to sync notes', 'error');
+      } finally {
+        if (saveBtnEl) saveBtnEl.disabled = false;
       }
+    } else {
+      if (statusEl) {
+        statusEl.textContent = text.trim() ? 'Saved in browser storage' : 'Cleared';
+        statusEl.className = 'notes-drawer-status saved';
+      }
+      showToast(text.trim() ? '✓ Notes saved' : '✓ Notes cleared');
     }
-    closeNotesModal();
-  });
+  }
+
+  function toggleInlineNotes(btn) {
+    const tr = btn.closest('tr');
+    if (!tr) return;
+    const existing = tr.nextElementSibling;
+    if (existing && existing.classList.contains('notes-row')) {
+      closeInlineNotes(tr);
+      return;
+    }
+
+    const pid = tr.dataset.pid;
+    const fullTitle = tr.dataset.fullTitle || '';
+    const initialNote = getStoredNote(pid);
+
+    const notesRow = document.createElement('tr');
+    notesRow.className = 'notes-row';
+    notesRow.dataset.pid = pid;
+
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '5');
+
+    const drawer = document.createElement('div');
+    drawer.className = 'notes-drawer';
+
+    const header = document.createElement('div');
+    header.className = 'notes-drawer-header';
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'notes-drawer-title';
+    titleSpan.textContent = 'Notes · ' + fullTitle;
+    const statusSpan = document.createElement('span');
+    statusSpan.className = 'notes-drawer-status';
+    statusSpan.textContent = initialNote.trim() ? 'Saved' : 'No notes yet';
+    header.appendChild(titleSpan);
+    header.appendChild(statusSpan);
+
+    const textarea = document.createElement('textarea');
+    textarea.className = 'notes-textarea';
+    textarea.placeholder = 'Add key intuition, time/space complexity, edge cases, or approach notes…';
+    textarea.value = initialNote;
+    textarea.setAttribute('aria-label', 'Notes for ' + fullTitle);
+
+    const footer = document.createElement('div');
+    footer.className = 'notes-drawer-footer';
+    const hint = document.createElement('span');
+    hint.className = 'notes-hint';
+    hint.textContent = 'Ctrl+Enter to save · Esc to close';
+
+    const actions = document.createElement('div');
+    actions.className = 'notes-actions';
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'btn-danger-ghost';
+    clearBtn.textContent = 'Clear';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-notes-close';
+    closeBtn.textContent = 'Close';
+
+    const saveNotesBtn = document.createElement('button');
+    saveNotesBtn.type = 'button';
+    saveNotesBtn.className = 'btn-notes-save';
+    saveNotesBtn.textContent = 'Save Notes';
+
+    actions.appendChild(clearBtn);
+    actions.appendChild(closeBtn);
+    actions.appendChild(saveNotesBtn);
+    footer.appendChild(hint);
+    footer.appendChild(actions);
+
+    drawer.appendChild(header);
+    drawer.appendChild(textarea);
+    drawer.appendChild(footer);
+    td.appendChild(drawer);
+    notesRow.appendChild(td);
+
+    // Insert directly after the problem row
+    if (tr.parentNode) {
+      tr.parentNode.insertBefore(notesRow, tr.nextSibling);
+    }
+    btn.setAttribute('aria-expanded', 'true');
+
+    textarea.addEventListener('input', () => {
+      statusSpan.textContent = 'Unsaved changes';
+      statusSpan.className = 'notes-drawer-status dirty';
+    });
+    textarea.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        saveNotesBtn.click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeInlineNotes(tr);
+      }
+    });
+    saveNotesBtn.addEventListener('click', () => {
+      persistNote(pid, textarea.value, tr, statusSpan, saveNotesBtn);
+    });
+    clearBtn.addEventListener('click', () => {
+      textarea.value = '';
+      persistNote(pid, '', tr, statusSpan, saveNotesBtn);
+    });
+    closeBtn.addEventListener('click', () => closeInlineNotes(tr));
+
+    textarea.focus();
+  }
 
   document.querySelectorAll('.notes-btn').forEach(btn => {
-    btn.addEventListener('click', () => openNotesModal(btn));
+    btn.addEventListener('click', () => toggleInlineNotes(btn));
   });
+  refreshAllNoteIndicators();
 
   /* ── API health + live progress hydration ── */
   async function hydrateFromServer() {
@@ -343,13 +530,14 @@
       const serverSet = new Set();
       for (const [pid, entry] of Object.entries(data)) {
         if (entry && entry.status === 'solved') serverSet.add(String(pid));
-        if (entry && typeof entry.notes === 'string' && entry.notes.length > 0) {
-          try { localStorage.setItem('striver_notes_' + pid, entry.notes); } catch {}
+        if (entry && typeof entry.notes === 'string' && entry.notes.trim().length > 0) {
+          setStoredNote(pid, entry.notes);
         }
       }
       solvedSet = serverSet;
       saveStoredSolved(solvedSet);
       applySolvedSetToDom(solvedSet);
+      refreshAllNoteIndicators();
       serverHydrated = true;
     } catch {}
   }

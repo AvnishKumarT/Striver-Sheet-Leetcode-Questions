@@ -20,6 +20,11 @@ Provides endpoints used by the in-browser viewer UI:
     • Validates `problem_id` exists in problems.json and `solved` is a boolean.
     • Updates `progress.json` atomically without rewriting problems.html.
 
+  PATCH /api/notes
+    Body: { "problem_id": <int>, "notes": "<str>" }
+    • Validates `problem_id` exists in problems.json and `notes` is a string.
+    • Saves or clears the note in `progress.json` atomically.
+
   POST /api/push
     Body: {} (empty)
     • Rebuilds progress-free problems.html, stages problems.json + problems.html,
@@ -167,6 +172,44 @@ def _apply_solved(problem_id: int, solved: bool) -> tuple[int, str | None]:
         return 500, str(exc)
 
 
+def _apply_notes(problem_id: int, notes: str) -> tuple[int, str | None]:
+    """
+    Save or clear personal notes for the given problem_id in progress.json.
+    Returns (http_status, error_message_or_none).
+    """
+    if not _problem_exists(problem_id):
+        return 400, f"problem_id {problem_id} not found"
+    try:
+        data = _load_progress_dict()
+        key = str(problem_id)
+        cleaned = notes.strip()
+        existing = data.get(key)
+        entry = existing if isinstance(existing, dict) else {}
+        if cleaned:
+            entry.setdefault("status", "not-started")
+            entry["notes"] = notes
+            entry["last_reviewed_at"] = datetime.datetime.now(
+                tz=datetime.timezone.utc
+            ).isoformat()
+            data[key] = entry
+        else:
+            entry.pop("notes", None)
+            if entry.get("status") == "solved":
+                entry["last_reviewed_at"] = datetime.datetime.now(
+                    tz=datetime.timezone.utc
+                ).isoformat()
+                data[key] = entry
+            else:
+                data.pop(key, None)
+        _atomic_write_text(
+            PROGRESS_JSON,
+            json.dumps(data, indent=2, ensure_ascii=False),
+        )
+        return 200, None
+    except Exception as exc:
+        return 500, str(exc)
+
+
 def _git_push() -> tuple[int, str]:
     """
     Rebuild progress-free problems.html, stage problems.json + problems.html, commit, push.
@@ -276,6 +319,23 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(status_code, {"error": err})
             else:
                 self._json(200, {"ok": True})
+        elif self.path == "/api/notes":
+            body = self._read_json()
+            if body is None:
+                return
+            pid = body.get("problem_id")
+            notes = body.get("notes")
+            if not _is_valid_int_id(pid):
+                self._json(400, {"error": "'problem_id' must be an integer"})
+                return
+            if not isinstance(notes, str):
+                self._json(400, {"error": "'notes' must be a string"})
+                return
+            status_code, err = _apply_notes(pid, notes)
+            if err:
+                self._json(status_code, {"error": err})
+            else:
+                self._json(200, {"ok": True})
         else:
             self._json(404, {"error": "not found"})
 
@@ -334,6 +394,7 @@ def main(argv: list[str] | None = None) -> None:
     print("  GET   /api/progress — read local progress.json")
     print("  PATCH /api/link     — update a practice URL")
     print("  PATCH /api/solved   — mark / unmark a problem as solved")
+    print("  PATCH /api/notes    — save / clear per-question notes")
     print("  POST  /api/push     — git commit + push origin main")
     print("  Ctrl-C to stop.\n")
     try:
