@@ -567,11 +567,13 @@
   // Restore state on page load
   document.querySelectorAll('tr.problem').forEach(tr => {
     const pid = tr.dataset.pid;
-    // Apply from localStorage if present
-    if (pid && solvedSet.has(pid)) applySolvedState(tr, true);
-    // Also apply from server-progress (data-solved) if not in localStorage yet
-    else if (pid && tr.dataset.solved === 'true') {
+    // Apply from server-progress (data-solved) if present
+    if (pid && tr.dataset.solved === 'true') {
       solvedSet.add(pid);
+      applySolvedState(tr, true);
+    }
+    // Apply from localStorage if present (and not already set from server)
+    if (pid && solvedSet.has(pid) && !tr.dataset.solved) {
       applySolvedState(tr, true);
     }
   });

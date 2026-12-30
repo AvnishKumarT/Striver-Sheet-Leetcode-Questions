@@ -643,8 +643,9 @@ PAGE_TEMPLATE = """<!doctype html>
     const lectureDetails = tr.closest('details.lecture');
     if (lectureDetails) {{
       const lecture = lectureDetails;
-      const totalProblems = lecture.querySelectorAll('.lecture-content tr.problem').length;
-      const solvedProblems = lecture.querySelectorAll('.lecture-content tr.problem.is-solved').length;
+      // Only count problems directly in this lecture's lecture-content, not nested sub-lectures
+      const totalProblems = lecture.querySelectorAll('.lecture-content > tr.problem').length;
+      const solvedProblems = lecture.querySelectorAll('.lecture-content > tr.problem.is-solved').length;
       lecture.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
     }}
 
@@ -652,8 +653,10 @@ PAGE_TEMPLATE = """<!doctype html>
     const stepDetails = tr.closest('details.step');
     if (stepDetails) {{
       const step = stepDetails;
-      const totalProblems = step.querySelectorAll('tr.problem').length;
-      const solvedProblems = step.querySelectorAll('tr.problem.is-solved').length;
+      // Only count tr.problem that are direct children of the step's problem container,
+      // not those in nested lecture details
+      const totalProblems = step.querySelectorAll('div.lecture-content > tr.problem, .lecture-content > tr.problem').length;
+      const solvedProblems = step.querySelectorAll('div.lecture-content > tr.problem.is-solved, .lecture-content > tr.problem.is-solved').length;
       step.classList.toggle('complete', totalProblems > 0 && solvedProblems === totalProblems);
     }}
   }}
