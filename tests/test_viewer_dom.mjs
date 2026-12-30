@@ -1,0 +1,379 @@
+/**
+ * End-to-end DOM behavioral test suite for generated problems.html / viewer/app.js.
+ * Run with: node tests/test_viewer_dom.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const html = fs.readFileSync(path.join(ROOT, 'problems.html'), 'utf8');
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!scriptMatch) throw new Error('No <script> tag found in problems.html');
+const scriptCode = scriptMatch[1];
+
+// Syntax check
+new vm.Script(scriptCode);
+
+class ClassList {
+  constructor(initial = '') {
+    this.set = new Set(initial.split(/\s+/).filter(Boolean));
+  }
+  add(...cs) { cs.forEach(c => this.set.add(c)); }
+  remove(...cs) { cs.forEach(c => this.set.delete(c)); }
+  contains(c) { return this.set.has(c); }
+  toggle(c, force) {
+    if (force === undefined) {
+      if (this.set.has(c)) { this.set.delete(c); return false; }
+      this.set.add(c); return true;
+    }
+    if (force) this.set.add(c); else this.set.delete(c);
+    return !!force;
+  }
+}
+
+class TextNode {
+  constructor(text) {
+    this.nodeType = 3;
+    this.textContent = String(text);
+    this.parentNode = null;
+    this.children = [];
+  }
+}
+
+class Elem {
+  constructor(tag, attrs = {}, parent = null) {
+    this.nodeType = 1;
+    this.tagName = tag.toUpperCase();
+    this.attrs = { ...attrs };
+    this.id = attrs.id || '';
+    this.classList = new ClassList(attrs.class || '');
+    this.dataset = {};
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith('data-')) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        this.dataset[camel] = v;
+      }
+    }
+    this.checked = 'checked' in attrs;
+    this.value = attrs.value || '';
+    this.href = attrs.href || '';
+    this.target = attrs.target || '';
+    this.rel = attrs.rel || '';
+    this.disabled = false;
+    this._text = '';
+    this._innerHTML = '';
+    this.style = {};
+    this.open = 'open' in attrs;
+    this.parentNode = parent;
+    this.children = [];
+    this.listeners = {};
+    if (parent) parent.children.push(this);
+  }
+  get className() { return [...this.classList.set].join(' '); }
+  set className(v) { this.classList = new ClassList(String(v || '')); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() {
+    if (this.children.length === 0) return this._text;
+    return this.children.map(c => c.textContent).join('');
+  }
+  set textContent(v) {
+    this.children = [];
+    this._text = String(v);
+  }
+  set innerHTML(v) { this._innerHTML = String(v); }
+  get innerHTML() { return this._innerHTML; }
+  appendChild(node) {
+    if (node.parentNode) {
+      const idx = node.parentNode.children.indexOf(node);
+      if (idx !== -1) node.parentNode.children.splice(idx, 1);
+    }
+    node.parentNode = this;
+    this.children.push(node);
+    return node;
+  }
+  removeChild(node) {
+    const idx = this.children.indexOf(node);
+    if (idx !== -1) {
+      this.children.splice(idx, 1);
+      node.parentNode = null;
+    }
+    return node;
+  }
+  addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+  async dispatchEvent(ev) {
+    for (const fn of (this.listeners[ev] || [])) {
+      await fn({ target: this });
+    }
+  }
+  click() { return this.dispatchEvent('click'); }
+  focus() {}
+  select() {}
+  closest(sel) {
+    let cur = this;
+    while (cur) {
+      if (cur.nodeType === 1 && matchesSingle(cur, sel)) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const parts = sel.split(',').map(s => s.trim());
+    const walk = (node) => {
+      for (const ch of node.children) {
+        if (ch.nodeType === 1) {
+          if (parts.some(p => matchesSelector(ch, p, this))) out.push(ch);
+          walk(ch);
+        }
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+
+function matchesSingle(el, simple) {
+  if (!el || el.nodeType !== 1) return false;
+  let rest = simple;
+  const notMatches = [...rest.matchAll(/:not\(([^)]+)\)/g)];
+  for (const m of notMatches) {
+    if (matchesSingle(el, m[1])) return false;
+    rest = rest.replace(m[0], '');
+  }
+  if (rest.includes(':checked')) {
+    if (!el.checked) return false;
+    rest = rest.replace(':checked', '');
+  }
+  const tokens = rest.match(/([a-zA-Z0-9_-]+|\.[a-zA-Z0-9_-]+|#[a-zA-Z0-9_-]+)/g) || [];
+  for (const t of tokens) {
+    if (t.startsWith('.')) { if (!el.classList.contains(t.slice(1))) return false; }
+    else if (t.startsWith('#')) { if (el.id !== t.slice(1)) return false; }
+    else { if (el.tagName !== t.toUpperCase()) return false; }
+  }
+  return true;
+}
+
+function matchesSelector(el, sel, scopeEl) {
+  if (sel.startsWith(':scope > ')) {
+    const sub = sel.slice(':scope > '.length);
+    const spaceIdx = sub.indexOf(' ');
+    if (spaceIdx === -1) return el.parentNode === scopeEl && matchesSingle(el, sub);
+    const directSel = sub.slice(0, spaceIdx);
+    const descSel = sub.slice(spaceIdx + 1);
+    if (!matchesSingle(el, descSel)) return false;
+    let p = el.parentNode;
+    while (p && p !== scopeEl) {
+      if (p.parentNode === scopeEl && matchesSingle(p, directSel)) return true;
+      p = p.parentNode;
+    }
+    return false;
+  }
+  return matchesSingle(el, sel);
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'");
+}
+
+function parseHTML(src) {
+  const root = new Elem('DOCUMENT');
+  const bodyTagMatch = src.match(/<body([^>]*)>([\s\S]*?)<script>/);
+  const bodyAttrs = {};
+  const attrRe = /([a-zA-Z0-9_-]+)(?:\s*=\s*"([^"]*)")?/g;
+  let am;
+  while ((am = attrRe.exec(bodyTagMatch[1] || '')) !== null) {
+    bodyAttrs[am[1]] = am[2] !== undefined ? decodeHtmlEntities(am[2]) : '';
+  }
+  const body = new Elem('body', bodyAttrs, root);
+  const voidTags = new Set(['input', 'br', 'hr', 'meta', 'link', 'img']);
+  const stack = [body];
+  const re = /<!--[\s\S]*?-->|<\/([a-zA-Z0-9]+)\s*>|<([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(bodyTagMatch[2])) !== null) {
+    if (m[1]) {
+      const closeTag = m[1].toUpperCase();
+      while (stack.length > 1 && stack[stack.length - 1].tagName !== closeTag) stack.pop();
+      if (stack.length > 1) stack.pop();
+    } else if (m[2]) {
+      const tag = m[2].toLowerCase();
+      const attrs = {};
+      let a2;
+      const aRe = /([a-zA-Z0-9_-]+)(?:\s*=\s*"([^"]*)")?/g;
+      while ((a2 = aRe.exec(m[3] || '')) !== null) {
+        attrs[a2[1]] = a2[2] !== undefined ? decodeHtmlEntities(a2[2]) : '';
+      }
+      const el = new Elem(tag, attrs, stack[stack.length - 1]);
+      if (!voidTags.has(tag)) stack.push(el);
+    } else if (m[4]) {
+      stack[stack.length - 1].appendChild(new TextNode(decodeHtmlEntities(m[4])));
+    }
+  }
+  return { root, body };
+}
+
+function runSession(storageBacking, fetchImpl = () => Promise.reject(new Error('offline'))) {
+  const { root, body } = parseHTML(html);
+  const byId = {};
+  const indexIds = (n) => {
+    if (n.nodeType === 1 && n.id) byId[n.id] = n;
+    n.children.forEach(indexIds);
+  };
+  indexIds(root);
+
+  const localStorage = {
+    getItem: (k) => (k in storageBacking ? storageBacking[k] : null),
+    setItem: (k, v) => { storageBacking[k] = String(v); },
+  };
+  const document = {
+    body,
+    getElementById: (id) => byId[id] || null,
+    querySelectorAll: (s) => root.querySelectorAll(s),
+    querySelector: (s) => root.querySelector(s),
+    addEventListener: () => {},
+    createElement: (t) => new Elem(t),
+    createTextNode: (t) => new TextNode(t),
+  };
+  const sandbox = {
+    document,
+    localStorage,
+    fetch: fetchImpl,
+    AbortSignal: { timeout: () => ({}) },
+    setInterval: () => 0,
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    console,
+    parseInt,
+    Set,
+    Array,
+    Boolean,
+    String,
+    Error,
+    JSON,
+    Object,
+    Math,
+    Date,
+    URL,
+  };
+  vm.runInNewContext(scriptCode, sandbox);
+  return { root, document, localStorage };
+}
+
+function assertEq(actual, expected, msg) {
+  if (actual !== expected) {
+    throw new Error(`FAIL (${msg}): expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+  }
+}
+
+const flush = () => new Promise(r => setImmediate(r));
+
+async function main() {
+  // TEST 1: Progress-free static build starts cleanly at 0/474
+  const storage = {};
+  let s = runSession(storage);
+  assertEq(s.document.getElementById('solved-count').textContent, '0 solved · 474 unsolved', 'progress-free start');
+  const step1 = s.document.querySelectorAll('details.step')[0];
+  const lec1 = step1.querySelectorAll('details.lecture')[0];
+  const lec2 = step1.querySelectorAll('details.lecture')[1];
+  assertEq(lec1.querySelector(':scope > summary .lecture-progress').textContent, '0/9 solved · 9 unsolved', 'lec1 initial');
+  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '0/54 solved', 'step1 initial');
+  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '54 unsolved', 'step1 unsolved initial');
+
+  // TEST 2: Tick checkboxes -> live counts, completion highlight, reload persistence
+  const lec2Cbs = lec2.querySelectorAll('input.solved-cb');
+  assertEq(lec2Cbs.length, 2, 'lec2 has 2 checkboxes');
+  lec2Cbs[0].checked = true;
+  await lec2Cbs[0].dispatchEvent('change');
+  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 unsolved', 'lec2 after 1 tick');
+  assertEq(lec2.classList.contains('complete'), false, 'lec2 not complete yet');
+  lec2Cbs[1].checked = true;
+  await lec2Cbs[1].dispatchEvent('change');
+  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '2/2 solved · 0 unsolved', 'lec2 complete');
+  assertEq(lec2.classList.contains('complete'), true, 'lec2 complete class ON');
+  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '2/54 solved', 'step1 after 2 ticks');
+  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '52 unsolved', 'step1 unsolved after 2 ticks');
+
+  // Reload & verify persistence + uncheck
+  s = runSession(storage);
+  const rStep1 = s.document.querySelectorAll('details.step')[0];
+  const rLec2 = rStep1.querySelectorAll('details.lecture')[1];
+  assertEq(rLec2.classList.contains('complete'), true, 'reloaded lec2 stays complete');
+  const rLec2Cbs = rLec2.querySelectorAll('input.solved-cb');
+  rLec2Cbs[0].checked = false;
+  await rLec2Cbs[0].dispatchEvent('change');
+  assertEq(rLec2.classList.contains('complete'), false, 'lec2 incomplete after uncheck');
+  assertEq(rLec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 unsolved', 'lec2 count after uncheck');
+  assertEq(s.document.getElementById('solved-count').textContent, '1 solved · 473 unsolved', 'header after uncheck');
+
+  // TEST 3: Online hydration via GET /api/progress + rollback on PATCH error
+  const onlineStorage = {};
+  let patchShouldFail = true;
+  const mockFetch = async (url, opts) => {
+    if (url.endsWith('/api/health')) return { ok: true, json: async () => ({ status: 'ok' }) };
+    if (url.endsWith('/api/progress')) {
+      return { ok: true, json: async () => ({ '425': { status: 'solved', notes: 'hello' } }) };
+    }
+    if (url.endsWith('/api/solved')) {
+      if (patchShouldFail) return { ok: false, json: async () => ({ error: 'disk full' }) };
+      return { ok: true, json: async () => ({ ok: true }) };
+    }
+    if (url.endsWith('/api/link')) return { ok: true, json: async () => ({ ok: true }) };
+    return { ok: false, json: async () => ({ error: '404' }) };
+  };
+  s = runSession(onlineStorage, mockFetch);
+  await flush();
+  await flush();
+  assertEq(s.document.getElementById('solved-count').textContent, '1 solved · 473 unsolved', 'hydrated from GET /api/progress');
+  const oStep1 = s.document.querySelectorAll('details.step')[0];
+  const oLec1 = oStep1.querySelectorAll('details.lecture')[0];
+  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 unsolved', 'hydrated lec1');
+
+  // Failing PATCH rolls back checkbox + counts
+  const oCbs = oLec1.querySelectorAll('input.solved-cb');
+  oCbs[1].checked = true;
+  await oCbs[1].dispatchEvent('change');
+  await flush();
+  assertEq(oCbs[1].checked, false, 'failed PATCH rolled back checkbox');
+  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 unsolved', 'failed PATCH rolled back lec1 count');
+  assertEq(s.document.getElementById('toast').textContent, 'disk full', 'failed PATCH showed error toast');
+
+  // TEST 4: Inline link modal rejects javascript: URL and safely renders DOM without XSS
+  const firstLinkBtn = oLec1.querySelector('.btn-link:not(.notes-btn)');
+  await firstLinkBtn.click();
+  const urlInput = s.document.getElementById('link-url');
+  const saveBtn = s.document.getElementById('modal-save');
+  urlInput.value = 'javascript:alert(1)';
+  await saveBtn.click();
+  assertEq(s.document.getElementById('toast').textContent, 'URL must start with http:// or https://', 'JS blocks javascript: URL');
+
+  urlInput.value = 'https://leetcode.com/problems/two-sum/';
+  await saveBtn.click();
+  await flush();
+  const titleTd = firstLinkBtn.closest('tr').querySelector('td.title-col');
+  const anchor = titleTd.querySelector('a');
+  assertEq(anchor.href, 'https://leetcode.com/problems/two-sum/', 'anchor href updated safely');
+  assertEq(titleTd.querySelector('.host').textContent, 'LeetCode', 'host span preserved/updated');
+  assertEq(Boolean(titleTd.querySelector('.notes-btn')), true, 'notes button preserved');
+
+  // TEST 5: Filter chips stay independent
+  const unsolvedChip = s.document.querySelectorAll('.filter-chip')[1];
+  const easyChip = s.document.querySelectorAll('.diff-chip')[1];
+  await unsolvedChip.click();
+  await easyChip.click();
+  assertEq(unsolvedChip.classList.contains('active'), true, 'Unsolved chip stays active');
+  assertEq(easyChip.classList.contains('active'), true, 'Easy chip active');
+
+  console.log('ALL 5 VIEWER DOM TESTS PASSED!');
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

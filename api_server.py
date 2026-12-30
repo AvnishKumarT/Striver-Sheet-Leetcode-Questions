@@ -1,21 +1,29 @@
 """
 Local API server for the Striver A2Z problems viewer.
 
-Provides two endpoints used by the in-browser "Link problem" and
-"Push to GitHub" UI:
+Provides endpoints used by the in-browser viewer UI:
+
+  GET /api/health
+    Returns {"status": "ok"}.
+
+  GET /api/progress
+    Returns the contents of local `progress.json` (or {} if absent).
 
   PATCH /api/link
     Body: { "problem_id": <int>, "url": "<str>" }
+    • Validates `url` is empty or an http(s) URL.
     • Updates practice_url + practice_url_source = "manual" in problems.json.
-    • Regenerates problems.html via generate_html.build().
-    • Returns 200 on success or 4xx/5xx with {"error": "..."}.
+    • Regenerates progress-free problems.html via generate_html.build().
+
+  PATCH /api/solved
+    Body: { "problem_id": <int>, "solved": <bool> }
+    • Validates `problem_id` exists in problems.json and `solved` is a boolean.
+    • Updates `progress.json` atomically without rewriting problems.html.
 
   POST /api/push
     Body: {} (empty)
-    • Runs: git add problems.json problems.html
-    • Runs: git commit -m "manual: link <N> problem(s)"
-    • Runs: git push origin main
-    • Streams stdout+stderr back as plain text.
+    • Rebuilds progress-free problems.html, stages problems.json + problems.html,
+      commits, and pushes to origin/main.
 
 Run with:
     python api_server.py           (default port 5050)
@@ -26,14 +34,21 @@ CORS is wide-open so the file:// origin of problems.html can reach it.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
+import os
 import subprocess
 import sys
-import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import generate_html  # noqa: E402
+
 PROBLEMS_JSON = HERE / "problems.json"
 PROBLEMS_HTML = HERE / "problems.html"
 PROGRESS_JSON = HERE / "progress.json"
@@ -41,23 +56,54 @@ PROGRESS_JSON = HERE / "progress.json"
 # ── helpers ────────────────────────────────────────────────────────────────
 
 
-def _load_problems() -> dict:
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write UTF-8 text atomically via a same-directory temp file + os.replace."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(content)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _is_valid_int_id(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _load_problems() -> dict[str, Any]:
     return json.loads(PROBLEMS_JSON.read_text(encoding="utf-8"))
 
 
-def _save_problems(data: dict) -> None:
-    PROBLEMS_JSON.write_text(
+def _save_problems(data: dict[str, Any]) -> None:
+    _atomic_write_text(
+        PROBLEMS_JSON,
         json.dumps(data, indent=2, ensure_ascii=False),
-        encoding="utf-8",
     )
 
 
+def _problem_exists(problem_id: int) -> bool:
+    data = _load_problems()
+    for step in data.get("steps", []):
+        for lec in step.get("lectures", []):
+            for prob in lec.get("problems", []):
+                if prob.get("id") == problem_id:
+                    return True
+    return False
+
+
+def _load_progress_dict() -> dict[str, Any]:
+    if not PROGRESS_JSON.exists():
+        return {}
+    data = json.loads(PROGRESS_JSON.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("progress.json must contain a JSON object")
+    return data
+
+
 def _regen_html() -> None:
-    """Re-generate problems.html using generate_html.build()."""
-    sys.path.insert(0, str(HERE))
-    import generate_html  # noqa: PLC0415  (local import by design)
-    page = generate_html.build(PROBLEMS_JSON, PROGRESS_JSON)
-    PROBLEMS_HTML.write_text(page, encoding="utf-8")
+    """Re-generate progress-free problems.html using generate_html.build()."""
+    page = generate_html.build(PROBLEMS_JSON, progress_path=None)
+    _atomic_write_text(PROBLEMS_HTML, page)
 
 
 def _apply_link(problem_id: int, url: str) -> str | None:
@@ -65,6 +111,8 @@ def _apply_link(problem_id: int, url: str) -> str | None:
     Set practice_url for the given problem_id.
     Returns an error string on failure, or None on success.
     """
+    if url and not generate_html.is_safe_http_url(url):
+        return "url must be empty or a valid http:// or https:// URL"
     data = _load_problems()
     found = False
     for step in data.get("steps", []):
@@ -80,41 +128,51 @@ def _apply_link(problem_id: int, url: str) -> str | None:
     _regen_html()
     return None
 
-def _apply_solved(problem_id: int, solved: bool) -> str | None:
+
+def _apply_solved(problem_id: int, solved: bool) -> tuple[int, str | None]:
     """
     Toggle solved status for the given problem_id in progress.json.
-    Returns an error string on failure, or None on success.
+    Returns (http_status, error_message_or_none).
     """
+    if not _problem_exists(problem_id):
+        return 400, f"problem_id {problem_id} not found"
     try:
-        data: dict = {}
-        if PROGRESS_JSON.exists():
-            data = json.loads(PROGRESS_JSON.read_text(encoding="utf-8"))
+        data = _load_progress_dict()
         key = str(problem_id)
         if solved:
-            entry = data.get(key, {})
-            import datetime
-            entry.setdefault("status", "solved")
+            entry = data.get(key)
+            if not isinstance(entry, dict):
+                entry = {}
             entry["status"] = "solved"
             entry["last_reviewed_at"] = datetime.datetime.now(
                 tz=datetime.timezone.utc
             ).isoformat()
             data[key] = entry
         else:
-            data.pop(key, None)
-        PROGRESS_JSON.write_text(
-            json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+            entry = data.get(key)
+            if isinstance(entry, dict) and entry.get("notes"):
+                entry["status"] = "not-started"
+                entry["last_reviewed_at"] = datetime.datetime.now(
+                    tz=datetime.timezone.utc
+                ).isoformat()
+                data[key] = entry
+            else:
+                data.pop(key, None)
+        _atomic_write_text(
+            PROGRESS_JSON,
+            json.dumps(data, indent=2, ensure_ascii=False),
         )
-        _regen_html()
-        return None
+        return 200, None
     except Exception as exc:
-        return str(exc)
+        return 500, str(exc)
 
 
 def _git_push() -> tuple[int, str]:
     """
-    Stage problems.json + problems.html, commit, push.
+    Rebuild progress-free problems.html, stage problems.json + problems.html, commit, push.
     Returns (returncode, combined_output).
     """
+    _regen_html()
     lines: list[str] = []
 
     def run(cmd: list[str]) -> int:
@@ -137,7 +195,6 @@ def _git_push() -> tuple[int, str]:
     if rc != 0:
         return rc, "\n".join(lines)
 
-    # Check if there is actually something to commit
     status = subprocess.run(
         ["git", "status", "--porcelain", "problems.json", "problems.html"],
         cwd=HERE,
@@ -161,9 +218,9 @@ def _git_push() -> tuple[int, str]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    """Minimal JSON/plain-text API handler."""
+    """Minimal JSON API handler."""
 
-    def log_message(self, fmt, *args):  # silence default access log
+    def log_message(self, fmt, *args):
         print(f"  {self.address_string()} — {fmt % args}")
 
     # ── CORS pre-flight ──────────────────────────────────────────────────
@@ -176,6 +233,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/health":
             self._json(200, {"status": "ok"})
+        elif self.path == "/api/progress":
+            try:
+                self._json(200, _load_progress_dict())
+            except Exception as exc:
+                self._json(500, {"error": str(exc)})
         else:
             self._json(404, {"error": "not found"})
 
@@ -185,11 +247,14 @@ class Handler(BaseHTTPRequestHandler):
             if body is None:
                 return
             pid = body.get("problem_id")
-            url = body.get("url", "").strip()
-            if not isinstance(pid, int):
+            raw_url = body.get("url", "")
+            if not _is_valid_int_id(pid):
                 self._json(400, {"error": "'problem_id' must be an integer"})
                 return
-            err = _apply_link(pid, url)
+            if not isinstance(raw_url, str):
+                self._json(400, {"error": "'url' must be a string"})
+                return
+            err = _apply_link(pid, raw_url.strip())
             if err:
                 self._json(400, {"error": err})
             else:
@@ -199,13 +264,16 @@ class Handler(BaseHTTPRequestHandler):
             if body is None:
                 return
             pid = body.get("problem_id")
-            solved = body.get("solved", False)
-            if not isinstance(pid, int):
+            solved = body.get("solved")
+            if not _is_valid_int_id(pid):
                 self._json(400, {"error": "'problem_id' must be an integer"})
                 return
-            err = _apply_solved(pid, bool(solved))
+            if not isinstance(solved, bool):
+                self._json(400, {"error": "'solved' must be a boolean"})
+                return
+            status_code, err = _apply_solved(pid, solved)
             if err:
-                self._json(500, {"error": err})
+                self._json(status_code, {"error": err})
             else:
                 self._json(200, {"ok": True})
         else:
@@ -223,16 +291,20 @@ class Handler(BaseHTTPRequestHandler):
 
     # ── helpers ──────────────────────────────────────────────────────────
 
-    def _read_json(self) -> dict | None:
+    def _read_json(self) -> dict[str, Any] | None:
         try:
             length = int(self.headers.get("Content-Length", 0))
             raw = self.rfile.read(length)
-            return json.loads(raw)
+            parsed = json.loads(raw)
+            if not isinstance(parsed, dict):
+                self._json(400, {"error": "request body must be a JSON object"})
+                return None
+            return parsed
         except Exception as exc:
             self._json(400, {"error": f"invalid JSON: {exc}"})
             return None
 
-    def _json(self, code: int, body: dict) -> None:
+    def _json(self, code: int, body: dict[str, Any]) -> None:
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self._send_cors(code, payload, "application/json")
 
@@ -258,10 +330,11 @@ def main(argv: list[str] | None = None) -> None:
 
     server = HTTPServer(("127.0.0.1", args.port), Handler)
     print(f"✓ API server running on http://127.0.0.1:{args.port}")
-    print(f"  PATCH /api/link   — update a practice URL")
-    print(f"  PATCH /api/solved — mark / unmark a problem as solved")
-    print(f"  POST  /api/push   — git commit + push origin main")
-    print(f"  GET   /api/health — health check")
+    print("  GET   /api/health   — health check")
+    print("  GET   /api/progress — read local progress.json")
+    print("  PATCH /api/link     — update a practice URL")
+    print("  PATCH /api/solved   — mark / unmark a problem as solved")
+    print("  POST  /api/push     — git commit + push origin main")
     print("  Ctrl-C to stop.\n")
     try:
         server.serve_forever()

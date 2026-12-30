@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Striver A2Z Problems</title>
+<style>
+__STYLES__
+</style>
+</head>
+<body data-total-problems="__TOTAL_PROBLEMS__" data-with-link="__WITH_LINK__" data-pct-link="__PCT_LINK__">
+<div id="offline-banner">⚠ API server offline — run <code>python api_server.py</code> to enable manual linking and GitHub push.</div>
+<div id="toast"></div>
+<!-- ── link modal ── -->
+<div id="link-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="link-modal">
+    <h2 id="modal-title">Link Practice URL</h2>
+    <p class="problem-name" id="modal-problem-name"></p>
+    <input id="link-url" type="url" placeholder="https://leetcode.com/problems/…" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Cancel</button>
+      <button class="btn-save" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+<!-- ── notes modal ── -->
+<div id="notes-overlay" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+  <div id="notes-modal">
+    <h2 id="notes-title">Notes</h2>
+    <p class="problem-name" id="notes-problem-name"></p>
+    <textarea id="notes-text" placeholder="Write your notes here…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="notes-cancel">Cancel</button>
+      <button class="btn-save" id="notes-save">Save Notes</button>
+    </div>
+  </div>
+</div>
+<!-- ── sheet status bar ── -->
+<div id="sheet-status-bar"></div>
+<!-- ── floating push panel ── -->
+<div id="push-panel">
+  <div id="push-status"></div>
+  <button id="btn-push" title="Commit problems.json + problems.html and push to origin/main">
+    🚀 Push to GitHub
+  </button>
+</div>
+<header>
+  <h1>Striver A2Z DSA Sheet</h1>
+  <span class="meta">__TOTAL_PROBLEMS__ problems · __WITH_LINK__ linked (__PCT_LINK__%) · <span id="solved-count">__TOTAL_SOLVED__ solved · __TOTAL_UNSOLVED__ unsolved</span> · __TOTAL_LECTURES__ lectures · __TOTAL_STEPS__ steps · scraped __SCRAPED_AT__</span>
+</header>
+<main>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Filter by title…" autocomplete="off" autofocus>
+    <button class="chip filter-chip active" data-filter="all">All</button>
+    <button class="chip filter-chip" data-filter="unsolved">Unsolved</button>
+    <button class="chip diff-chip active" data-diff="all">All</button>
+    <button class="chip diff-chip" data-diff="Easy">Easy</button>
+    <button class="chip diff-chip" data-diff="Medium">Medium</button>
+    <button class="chip diff-chip" data-diff="Hard">Hard</button>
+  </div>
+  __BODY_HTML__
+</main>
+<script>
+__SCRIPT__
+</script>
+</body>
+</html>
