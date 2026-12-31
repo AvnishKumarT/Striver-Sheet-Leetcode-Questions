@@ -591,10 +591,13 @@
           setStoredNote(pid, entry.notes);
         }
       }
-      solvedSet = serverSet;
-      unsolvedOverrides = new Set();
+      // Merge server progress into browser localStorage (never wipe browser-only solved items)
+      for (const pid of serverSet) {
+        if (!unsolvedOverrides.has(pid)) {
+          solvedSet.add(pid);
+        }
+      }
       saveStoredSolved(solvedSet);
-      saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
       applySolvedSetToDom(solvedSet);
       refreshAllNoteIndicators();
       serverHydrated = true;

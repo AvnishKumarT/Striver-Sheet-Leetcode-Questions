@@ -365,11 +365,17 @@ async function main() {
   const r425After = s.document.querySelectorAll('details.step')[0].querySelectorAll('details.lecture')[0].querySelectorAll('input.solved-cb')[0];
   assertEq(r425After.checked, false, 'unchecking baked pid 425 persists after reload');
 
-  // TEST 3: Online hydration via GET /api/progress + rollback on PATCH error
-  const onlineStorage = {};
+  // TEST 3: Online hydration via GET /api/progress merges (never wipes browser-only solved) + rollback on PATCH error
+  // Pick a real unticked problem ID from the baked HTML to act as browser-only solved
+  const probeSession = runSession({});
+  const untickedRows = probeSession.document.querySelectorAll('tr.problem').filter(r => !r.querySelector('input.solved-cb').checked);
+  const browserOnlyPid = untickedRows[0].dataset.pid;
+  const rollbackPid = untickedRows[1].dataset.pid;
+
+  const onlineStorage = { striver_solved_pids: JSON.stringify([browserOnlyPid]) };
   let patchShouldFail = true;
   const mockFetch = async (url, opts) => {
-    if (url.endsWith('/api/health')) return { ok: true, json: async () => ({ status: 'ok' }) };
+    if (url.endsWith('/api/health')) return { ok: true, json: async () => ({ status: 'ok', features: ['progress', 'link', 'solved', 'notes', 'push'] }) };
     if (url.endsWith('/api/progress')) {
       return { ok: true, json: async () => ({ '425': { status: 'solved', notes: 'hello' } }) };
     }
@@ -384,19 +390,22 @@ async function main() {
   s = runSession(onlineStorage, mockFetch);
   await flush();
   await flush();
-  assertEq(s.document.getElementById('solved-count').textContent, '1 / 474 solved', 'hydrated from GET /api/progress');
-  assertEq(s.document.getElementById('sheet-left-count').textContent, '473 left', 'hydrated left count');
   const oStep1 = s.document.querySelectorAll('details.step')[0];
   const oLec1 = oStep1.querySelectorAll('details.lecture')[0];
-  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 left', 'hydrated lec1');
+  const browserOnlyRow = s.document.querySelector(`tr.problem[data-pid="${browserOnlyPid}"]`);
+  const rollbackRow = s.document.querySelector(`tr.problem[data-pid="${rollbackPid}"]`);
+  assertEq(s.document.querySelector('tr.problem[data-pid="425"]').querySelector('input.solved-cb').checked, true, 'server/baked pid 425 ticked after hydration');
+  assertEq(browserOnlyRow.querySelector('input.solved-cb').checked, true, 'browser-only pid preserved (not wiped) by hydration');
 
   // Failing PATCH rolls back checkbox + counts
-  const oCbs = oLec1.querySelectorAll('input.solved-cb');
-  oCbs[1].checked = true;
-  await oCbs[1].dispatchEvent('change');
+  const rollbackCb = rollbackRow.querySelector('input.solved-cb');
+  const rollbackLec = rollbackRow.closest('details.lecture');
+  const beforeLecText = rollbackLec.querySelector(':scope > summary .lecture-progress').textContent;
+  rollbackCb.checked = true;
+  await rollbackCb.dispatchEvent('change');
   await flush();
-  assertEq(oCbs[1].checked, false, 'failed PATCH rolled back checkbox');
-  assertEq(oLec1.querySelector(':scope > summary .lecture-progress').textContent, '1/9 solved · 8 left', 'failed PATCH rolled back lec1 count');
+  assertEq(rollbackCb.checked, false, 'failed PATCH rolled back checkbox');
+  assertEq(rollbackLec.querySelector(':scope > summary .lecture-progress').textContent, beforeLecText, 'failed PATCH rolled back lecture count');
   assertEq(s.document.getElementById('toast').textContent, 'disk full', 'failed PATCH showed error toast');
 
   // TEST 4: Inline link modal rejects javascript: URL and safely renders DOM without XSS
@@ -422,7 +431,8 @@ async function main() {
   const unsolvedChip = s.document.querySelectorAll('.filter-chip')[2];
   const easyChip = s.document.querySelectorAll('.diff-chip')[1];
   await solvedChip.click();
-  assertEq(s.document.querySelectorAll('tr.problem:not(.hidden)').length, 1, 'Solved filter shows exactly 1 solved problem');
+  const checkedNow = s.document.querySelectorAll('input.solved-cb:checked').length;
+  assertEq(s.document.querySelectorAll('tr.problem:not(.hidden)').length, checkedNow, 'Solved filter matches exact checked count');
   await unsolvedChip.click();
   await easyChip.click();
   assertEq(unsolvedChip.classList.contains('active'), true, 'Unsolved chip stays active');
