@@ -1105,6 +1105,7 @@ tr.notes-row > td {
   const API = 'http://127.0.0.1:5050';
   const SOLVED_KEY = 'striver_solved_pids';
   let apiOnline = false;
+  let apiFeatures = new Set();
   let serverHydrated = false;
 
   function isSafeHttpUrl(raw) {
@@ -1465,13 +1466,21 @@ tr.notes-row > td {
   }
 
   async function persistNote(pid, text, tr, statusEl, saveBtnEl) {
-    setStoredNote(pid, text);
+    const savedLocally = setStoredNote(pid, text);
     tr.dataset.notes = text;
     updateNoteIndicator(tr);
     refreshAllNoteIndicators();
     if (onlyWithNotes) applyFilter();
 
     if (apiOnline) {
+      if (apiFeatures.size > 0 && !apiFeatures.has('notes')) {
+        if (statusEl) {
+          statusEl.textContent = 'Saved in browser (restart api_server.py for file sync)';
+          statusEl.className = 'notes-drawer-status saved';
+        }
+        showToast('✓ Saved in browser — restart python api_server.py to sync to progress.json');
+        return;
+      }
       if (saveBtnEl) saveBtnEl.disabled = true;
       try {
         const r = await fetch(API + '/api/notes', {
@@ -1479,6 +1488,14 @@ tr.notes-row > td {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ problem_id: parseInt(pid, 10), notes: text }),
         });
+        if (r.status === 404) {
+          if (statusEl) {
+            statusEl.textContent = 'Saved in browser (restart api_server.py for file sync)';
+            statusEl.className = 'notes-drawer-status saved';
+          }
+          showToast('✓ Saved in browser — restart python api_server.py to sync to progress.json');
+          return;
+        }
         if (!r.ok) {
           let errMsg = 'Saved locally, but server sync failed';
           try {
@@ -1493,6 +1510,17 @@ tr.notes-row > td {
         }
         showToast(text.trim() ? '✓ Notes saved' : '✓ Notes cleared');
       } catch (err) {
+        // If fetch failed due to network error, refresh API status pill
+        if (err && err.name === 'TypeError') {
+          apiOnline = false;
+          updateApiPill();
+          if (statusEl) {
+            statusEl.textContent = text.trim() ? 'Saved in browser storage' : 'Cleared';
+            statusEl.className = 'notes-drawer-status saved';
+          }
+          showToast(text.trim() ? '✓ Notes saved in browser' : '✓ Notes cleared');
+          return;
+        }
         if (statusEl) {
           statusEl.textContent = 'Saved in browser (sync failed)';
           statusEl.className = 'notes-drawer-status dirty';
@@ -1501,7 +1529,7 @@ tr.notes-row > td {
       } finally {
         if (saveBtnEl) saveBtnEl.disabled = false;
       }
-    } else {
+    } else if (savedLocally) {
       if (statusEl) {
         statusEl.textContent = text.trim() ? 'Saved in browser storage' : 'Cleared';
         statusEl.className = 'notes-drawer-status saved';
@@ -1644,17 +1672,32 @@ tr.notes-row > td {
     } catch {}
   }
 
-  async function checkApi() {
-    try {
-      const r = await fetch(API + '/api/health', { signal: AbortSignal.timeout(1500) });
-      apiOnline = r.ok;
-    } catch {
-      apiOnline = false;
-    }
+  function updateApiPill() {
     const pill = document.getElementById('api-status-pill');
     const pillText = document.getElementById('api-status-text');
     if (pill) pill.classList.toggle('online', apiOnline);
     if (pillText) pillText.textContent = apiOnline ? 'API connected' : 'Local browser storage';
+  }
+
+  async function checkApi() {
+    try {
+      const r = await fetch(API + '/api/health', { signal: AbortSignal.timeout(1500) });
+      apiOnline = r.ok;
+      if (r.ok) {
+        try {
+          const info = await r.json();
+          apiFeatures = new Set(Array.isArray(info && info.features) ? info.features : []);
+        } catch {
+          apiFeatures = new Set();
+        }
+      } else {
+        apiFeatures = new Set();
+      }
+    } catch {
+      apiOnline = false;
+      apiFeatures = new Set();
+    }
+    updateApiPill();
     if (apiOnline && !serverHydrated) {
       await hydrateFromServer();
     }

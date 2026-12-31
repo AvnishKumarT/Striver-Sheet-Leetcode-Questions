@@ -457,7 +457,27 @@ async function main() {
   assertEq(secondNotesBtn.classList.contains('has-notes'), false, 'cleared note removes .has-notes');
   assertEq(notesFilterBtn.textContent, '📝 Notes (1)', 'notes filter count drops back to 1');
 
-  console.log('ALL 6 VIEWER DOM TESTS PASSED!');
+  // TEST 7: Stale api_server.py returning 404 on /api/notes saves gracefully in browser without error toast
+  const staleStorage = {};
+  const staleFetch = async (url) => {
+    if (url.endsWith('/api/health')) return { ok: true, status: 200, json: async () => ({ status: 'ok' }) };
+    if (url.endsWith('/api/progress')) return { ok: false, status: 404, json: async () => ({ error: 'not found' }) };
+    if (url.endsWith('/api/notes')) return { ok: false, status: 404, json: async () => ({ error: 'not found' }) };
+    return { ok: false, status: 404, json: async () => ({ error: 'not found' }) };
+  };
+  const staleSession = runSession(staleStorage, staleFetch);
+  await flush();
+  await flush();
+  const staleRow = staleSession.document.querySelectorAll('tr.problem')[0];
+  await staleRow.querySelector('.notes-btn').click();
+  const staleNotesRow = staleRow.nextElementSibling;
+  staleNotesRow.querySelector('.notes-textarea').value = 'saved locally even on stale server';
+  await staleNotesRow.querySelector('.btn-notes-save').click();
+  await flush();
+  assertEq(staleSession.document.getElementById('toast').classList.contains('error'), false, '404 on stale server does not show error toast');
+  assertEq(staleStorage['striver_notes_' + staleRow.dataset.pid], 'saved locally even on stale server', 'note persisted in localStorage');
+
+  console.log('ALL 7 VIEWER DOM TESTS PASSED!');
 }
 
 main().catch(err => {

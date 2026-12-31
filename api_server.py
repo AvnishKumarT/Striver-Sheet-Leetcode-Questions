@@ -44,6 +44,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
@@ -62,13 +63,28 @@ PROGRESS_JSON = HERE / "progress.json"
 
 
 def _atomic_write_text(path: Path, content: str) -> None:
-    """Write UTF-8 text atomically via a same-directory temp file + os.replace."""
+    """Write UTF-8 text atomically via a same-directory temp file + os.replace.
+
+    Retries briefly on Windows PermissionError (e.g. transient OneDrive/AV locks).
+    """
     tmp = path.with_suffix(path.suffix + ".tmp")
     with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(content)
         fh.flush()
         os.fsync(fh.fileno())
-    os.replace(tmp, path)
+    last_err: PermissionError | None = None
+    for attempt in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as exc:
+            last_err = exc
+            time.sleep(0.05 * (attempt + 1))
+    try:
+        tmp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    raise last_err  # type: ignore[misc]
 
 
 def _is_valid_int_id(value: Any) -> bool:
@@ -275,7 +291,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/health":
-            self._json(200, {"status": "ok"})
+            self._json(
+                200,
+                {
+                    "status": "ok",
+                    "features": ["progress", "link", "solved", "notes", "push"],
+                },
+            )
         elif self.path == "/api/progress":
             try:
                 self._json(200, _load_progress_dict())
