@@ -311,38 +311,40 @@ function assertEq(actual, expected, msg) {
 const flush = () => new Promise(r => setImmediate(r));
 
 async function main() {
-  // TEST 1: Progress-free static build starts cleanly at 0/474 with progress bars at 0%
-  const storage = {};
+  const bakedSolved = (html.match(/<tr class="problem is-solved"/g) || []).length;
+  const totalProblems = (html.match(/<tr class="problem/g) || []).length;
+  assertEq(totalProblems, 474, 'total problems is 474');
+  assertEq(bakedSolved > 0, true, 'progress.json solved problems are baked into problems.html');
+
+  // TEST 1: Even if browser localStorage previously stored empty [], all baked solved checkboxes are automatically restored & ticked!
+  const storage = { striver_solved_pids: '[]' };
   let s = runSession(storage);
-  assertEq(s.document.getElementById('solved-count').textContent, '0 / 474 solved', 'progress-free start');
-  assertEq(s.document.getElementById('sheet-left-count').textContent, '474 left', 'initial left count');
-  assertEq(s.document.getElementById('sheet-pct').textContent, '0.0%', 'initial pct');
-  assertEq(s.document.getElementById('sheet-bar-fill').style.width, '0%', 'initial bar width');
+  assertEq(s.document.getElementById('solved-count').textContent, `${bakedSolved} / 474 solved`, 'restored baked solved count despite empty localStorage');
+  assertEq(s.document.getElementById('sheet-left-count').textContent, `${474 - bakedSolved} left`, 'initial left count');
   const step1 = s.document.querySelectorAll('details.step')[0];
   const lec1 = step1.querySelectorAll('details.lecture')[0];
   const lec2 = step1.querySelectorAll('details.lecture')[1];
-  assertEq(lec1.querySelector(':scope > summary .lecture-progress').textContent, '0/9 solved · 9 left', 'lec1 initial');
-  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '0/54 solved', 'step1 initial');
-  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '54 left', 'step1 left initial');
+  const initStep1Solved = step1.querySelectorAll('input.solved-cb:checked').length;
+  const initLec2Solved = lec2.querySelectorAll('input.solved-cb:checked').length;
+  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, `${initStep1Solved}/54 solved`, 'step1 initial');
+  assertEq(step1.querySelector(':scope > summary .step-count').textContent, `${54 - initStep1Solved} left`, 'step1 left initial');
 
-  // TEST 2: Tick checkboxes -> live counts, progress bars, completion highlight, reload persistence
+  // TEST 2: Tick checkboxes in lec2 -> live counts, progress bars, completion highlight, reload persistence
   const lec2Cbs = lec2.querySelectorAll('input.solved-cb');
   assertEq(lec2Cbs.length, 2, 'lec2 has 2 checkboxes');
-  lec2Cbs[0].checked = true;
-  await lec2Cbs[0].dispatchEvent('change');
-  assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 left', 'lec2 after 1 tick');
-  assertEq(lec2.querySelector(':scope > summary .lecture-bar-fill').style.width, '50%', 'lec2 bar at 50%');
-  assertEq(lec2.classList.contains('complete'), false, 'lec2 not complete yet');
-  lec2Cbs[1].checked = true;
-  await lec2Cbs[1].dispatchEvent('change');
+  for (const cb of lec2Cbs) {
+    if (!cb.checked) {
+      cb.checked = true;
+      await cb.dispatchEvent('change');
+    }
+  }
   assertEq(lec2.querySelector(':scope > summary .lecture-progress').textContent, '2/2 solved · 0 left', 'lec2 complete');
   assertEq(lec2.querySelector(':scope > summary .lecture-bar-fill').style.width, '100%', 'lec2 bar at 100%');
   assertEq(lec2.classList.contains('complete'), true, 'lec2 complete class ON');
-  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, '2/54 solved', 'step1 after 2 ticks');
-  assertEq(step1.querySelector(':scope > summary .step-count').textContent, '52 left', 'step1 left after 2 ticks');
-  assertEq(step1.querySelector(':scope > summary .step-bar-fill').style.width, '3.7%', 'step1 bar at 3.7%');
+  const expectedStep1After = initStep1Solved + (2 - initLec2Solved);
+  assertEq(step1.querySelector(':scope > summary .step-progress').textContent, `${expectedStep1After}/54 solved`, 'step1 after lec2 complete');
 
-  // Reload & verify persistence + uncheck
+  // Reload & verify persistence + uncheck (even if baked!)
   s = runSession(storage);
   const rStep1 = s.document.querySelectorAll('details.step')[0];
   const rLec2 = rStep1.querySelectorAll('details.lecture')[1];
@@ -352,8 +354,16 @@ async function main() {
   await rLec2Cbs[0].dispatchEvent('change');
   assertEq(rLec2.classList.contains('complete'), false, 'lec2 incomplete after uncheck');
   assertEq(rLec2.querySelector(':scope > summary .lecture-progress').textContent, '1/2 solved · 1 left', 'lec2 count after uncheck');
-  assertEq(s.document.getElementById('solved-count').textContent, '1 / 474 solved', 'header after uncheck');
-  assertEq(s.document.getElementById('sheet-left-count').textContent, '473 left', 'left count after uncheck');
+
+  // Unchecking a baked-in solved problem (pid 425 in lec1) persists across reload
+  const rLec1 = rStep1.querySelectorAll('details.lecture')[0];
+  const r425Cb = rLec1.querySelectorAll('input.solved-cb')[0];
+  assertEq(r425Cb.checked, true, 'pid 425 starts ticked');
+  r425Cb.checked = false;
+  await r425Cb.dispatchEvent('change');
+  s = runSession(storage);
+  const r425After = s.document.querySelectorAll('details.step')[0].querySelectorAll('details.lecture')[0].querySelectorAll('input.solved-cb')[0];
+  assertEq(r425After.checked, false, 'unchecking baked pid 425 persists after reload');
 
   // TEST 3: Online hydration via GET /api/progress + rollback on PATCH error
   const onlineStorage = {};

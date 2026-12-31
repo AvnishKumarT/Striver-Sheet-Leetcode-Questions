@@ -2,6 +2,7 @@
   /* ── helpers ── */
   const API = 'http://127.0.0.1:5050';
   const SOLVED_KEY = 'striver_solved_pids';
+  const UNSOLVED_KEY = 'striver_unsolved_pids';
   let apiOnline = false;
   let apiFeatures = new Set();
   let serverHydrated = false;
@@ -28,9 +29,9 @@
     return '';
   }
 
-  function loadStoredSolved() {
+  function loadIdSet(key) {
     try {
-      const raw = localStorage.getItem(SOLVED_KEY);
+      const raw = localStorage.getItem(key);
       if (raw === null) return null;
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return new Set();
@@ -40,14 +41,22 @@
     }
   }
 
-  function saveStoredSolved(set) {
+  function saveIdSet(key, set) {
     try {
-      localStorage.setItem(SOLVED_KEY, JSON.stringify([...set]));
+      localStorage.setItem(key, JSON.stringify([...set]));
       return true;
     } catch {
       showToast('Could not save progress to browser storage', 'error');
       return false;
     }
+  }
+
+  function loadStoredSolved() {
+    return loadIdSet(SOLVED_KEY);
+  }
+
+  function saveStoredSolved(set) {
+    return saveIdSet(SOLVED_KEY, set);
   }
 
   /* ── toast ── */
@@ -270,17 +279,22 @@
     applyFilter();
   }
 
-  // Initial load: use localStorage if initialized; otherwise seed from any static data-solved attrs.
-  let solvedSet = loadStoredSolved();
-  if (solvedSet === null) {
-    solvedSet = new Set();
-    document.querySelectorAll('tr.problem').forEach(tr => {
-      if (tr.dataset.pid && tr.dataset.solved === 'true') {
-        solvedSet.add(tr.dataset.pid);
-      }
-    });
-    if (solvedSet.size > 0) saveStoredSolved(solvedSet);
-  }
+  // Initial load: merge browser localStorage with baked solved attributes
+  // (respecting explicit user unchecks in UNSOLVED_KEY, pruning stale overrides).
+  let solvedSet = loadStoredSolved() || new Set();
+  let unsolvedOverrides = loadIdSet(UNSOLVED_KEY) || new Set();
+  document.querySelectorAll('tr.problem').forEach(tr => {
+    const pid = tr.dataset.pid;
+    if (!pid) return;
+    const serverSolved = tr.dataset.solved === 'true';
+    if (!serverSolved) {
+      unsolvedOverrides.delete(pid);
+    } else if (!unsolvedOverrides.has(pid)) {
+      solvedSet.add(pid);
+    }
+  });
+  saveStoredSolved(solvedSet);
+  saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
   applySolvedSetToDom(solvedSet);
 
   // Wire up checkbox changes
@@ -292,10 +306,17 @@
       if (!pid || !tr) return;
 
       const prevSolved = !solved;
+      const hadOverride = unsolvedOverrides.has(pid);
       applySolvedState(tr, solved);
-      if (solved) solvedSet.add(pid);
-      else solvedSet.delete(pid);
+      if (solved) {
+        solvedSet.add(pid);
+        unsolvedOverrides.delete(pid);
+      } else {
+        solvedSet.delete(pid);
+        if (tr.dataset.solved === 'true') unsolvedOverrides.add(pid);
+      }
       saveStoredSolved(solvedSet);
+      saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
 
       updateSectionCompletion(tr);
       updateSheetDashboard();
@@ -316,11 +337,19 @@
             } catch {}
             throw new Error(errMsg);
           }
+          tr.dataset.solved = solved ? 'true' : 'false';
+          if (!solved) {
+            unsolvedOverrides.delete(pid);
+            saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
+          }
         } catch (err) {
           applySolvedState(tr, prevSolved);
           if (prevSolved) solvedSet.add(pid);
           else solvedSet.delete(pid);
+          if (hadOverride) unsolvedOverrides.add(pid);
+          else unsolvedOverrides.delete(pid);
           saveStoredSolved(solvedSet);
+          saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
           updateSectionCompletion(tr);
           updateSheetDashboard();
           if (activeFilter !== 'all') applyFilter();
@@ -563,7 +592,9 @@
         }
       }
       solvedSet = serverSet;
+      unsolvedOverrides = new Set();
       saveStoredSolved(solvedSet);
+      saveIdSet(UNSOLVED_KEY, unsolvedOverrides);
       applySolvedSetToDom(solvedSet);
       refreshAllNoteIndicators();
       serverHydrated = true;

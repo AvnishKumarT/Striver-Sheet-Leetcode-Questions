@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 HERE = Path(__file__).parent
 VIEWER_DIR = HERE / "viewer"
 DEFAULT_PROBLEMS = HERE / "problems.json"
+DEFAULT_PROGRESS = HERE / "progress.json"
 DEFAULT_OUTPUT = HERE / "problems.html"
 
 
@@ -268,7 +269,7 @@ def _render_template(tokens: dict[str, str]) -> str:
     return template
 
 
-def build(problems_path: Path, progress_path: Path | None = None) -> str:
+def build(problems_path: Path, progress_path: Path | None = DEFAULT_PROGRESS) -> str:
     data = json.loads(problems_path.read_text(encoding="utf-8"))
     if progress_path is not None:
         solved_pids, notes_by_pid = load_progress_details(progress_path)
@@ -337,8 +338,13 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument(
         "--progress",
         type=Path,
-        default=None,
-        help="optional progress JSON path to bake into HTML (default: none — progress-free build)",
+        default=DEFAULT_PROGRESS,
+        help=f"progress JSON path to bake into HTML (default: {DEFAULT_PROGRESS.name})",
+    )
+    p.add_argument(
+        "--no-progress",
+        action="store_true",
+        help="build a progress-free HTML without reading progress.json",
     )
     p.add_argument(
         "--output",
@@ -357,7 +363,8 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    page = build(args.problems, args.progress)
+    prog_path = None if args.no_progress else args.progress
+    page = build(args.problems, prog_path)
     args.output.write_text(page, encoding="utf-8")
     print(f"· wrote {args.output} ({len(page):,} bytes)")
     return 0

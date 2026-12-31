@@ -122,8 +122,8 @@ def _load_progress_dict() -> dict[str, Any]:
 
 
 def _regen_html() -> None:
-    """Re-generate progress-free problems.html using generate_html.build()."""
-    page = generate_html.build(PROBLEMS_JSON, progress_path=None)
+    """Re-generate problems.html with current progress.json baked in."""
+    page = generate_html.build(PROBLEMS_JSON, progress_path=PROGRESS_JSON)
     _atomic_write_text(PROBLEMS_HTML, page)
 
 

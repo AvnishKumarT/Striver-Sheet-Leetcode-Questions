@@ -75,12 +75,12 @@ class GenerateHtmlTests(unittest.TestCase):
         self.assertFalse(generate_html.is_safe_http_url(""))
         self.assertFalse(generate_html.is_safe_http_url(None))
 
-    def test_build_default_is_progress_free_and_sanitizes_urls(self):
+    def test_build_no_progress_and_sanitizes_urls(self):
         with tempfile.TemporaryDirectory() as tmp:
             p_path = Path(tmp) / "problems.json"
             p_path.write_text(json.dumps(SAMPLE_PROBLEMS), encoding="utf-8")
 
-            html_out = generate_html.build(p_path)
+            html_out = generate_html.build(p_path, progress_path=None)
             self.assertNotIn('data-solved="true"', html_out)
             self.assertNotIn("javascript:alert(1)", html_out)
             self.assertNotIn("javascript:evil()", html_out)
@@ -144,8 +144,7 @@ class ApiServerTests(unittest.TestCase):
             p.stop()
         self._tmp.cleanup()
 
-    def test_apply_link_validates_scheme_and_builds_progress_free_html(self):
-        # Seed personal progress to ensure _apply_link does NOT leak it into HTML
+    def test_apply_link_validates_scheme_and_preserves_progress_in_html(self):
         self.progress_path.write_text(
             json.dumps({"101": {"status": "solved"}}), encoding="utf-8"
         )
@@ -163,7 +162,7 @@ class ApiServerTests(unittest.TestCase):
         self.assertEqual(p103["practice_url"], "https://leetcode.com/problems/reverse-string/")
         self.assertEqual(p103["practice_url_source"], "manual")
         self.assertTrue(self.html_path.exists())
-        self.assertNotIn('data-solved="true"', self.html_path.read_text(encoding="utf-8"))
+        self.assertIn('data-solved="true"', self.html_path.read_text(encoding="utf-8"))
         self.assertFalse((self.problems_path.with_suffix(".json.tmp")).exists())
 
     def test_apply_solved_atomic_and_decoupled_from_html_regen(self):
