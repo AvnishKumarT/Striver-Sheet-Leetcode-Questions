@@ -22,7 +22,7 @@ Harden the Striver A2Z sheet viewer and local API server based on the Senior Eng
 - [x] Committed and pushed as Commit 1
 
 ### Phase 2: YouTube Video Enrichment
-- [~] Task 2: Enrich the 73 problems missing `youtube_url` in `problems.json` (skipped per user request for now).
+- [x] Task 2: Enrich all 73 problems missing `youtube_url` in `problems.json` (100% coverage: 474/474, verified live via YouTube oEmbed), regenerate `problems.html`, and commit/push.
 
 ### Phase 3: Visual Progress Bars & Aesthetic UI Upgrade
 - [x] Task 3: Redesign header, controls, complete-sheet progress dashboard bar, per-step and per-lecture visual progress bars (`14/15 solved · 1 left`), symmetrical cards, YouTube link pills, and responsive layout.

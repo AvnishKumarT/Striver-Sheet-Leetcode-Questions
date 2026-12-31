@@ -417,10 +417,12 @@
               "title": "Java Collections",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/java-collections",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=VphowcSkBX4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/java-collections?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/java-collections?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Apna College"
             }
           ]
         },
@@ -638,10 +640,12 @@
               "title": "Counting Frequencies of Array Elements",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/count-frequency-of-each-element-in-the-array/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=KEs5UyBJ39g",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/counting-frequencies-of-array-elements?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/counting-frequencies-of-array-elements?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 344,
@@ -649,10 +653,12 @@
               "title": "Highest Occurring Element in an Array",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/arrays/find-the-highest-lowest-frequency-element/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=KEs5UyBJ39g",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/highest-occurring-element-in-an-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/highest-occurring-element-in-an-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/"
+              "practice_url": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/",
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             }
           ]
         }
@@ -728,11 +734,13 @@
               "title": "Recursive Bubble Sort",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/arrays/recursive-bubble-sort-algorithm/",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/HGk_ypEuS24?t=1061",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/recursive-bubble-sort?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursive-bubble-sort?tab=editorial&source=strivers-a2z-dsa-track",
               "practice_url": "https://www.geeksforgeeks.org/problems/bubble-sort/1",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 882,
@@ -740,11 +748,13 @@
               "title": "Recursive Insertion Sort",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/arrays/recursive-insertion-sort-algorithm/",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/HGk_ypEuS24?t=1900",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/recursive-insertion-sort?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursive-insertion-sort?tab=editorial&source=strivers-a2z-dsa-track",
               "practice_url": "http://geeksforgeeks.org/problems/insertion-sort/1",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 946,
@@ -880,11 +890,13 @@
               "title": "Find missing number",
               "difficulty": "Easy",
               "article_url": "https://www.geeksforgeeks.org/find-the-missing-number/",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/bYWLJb3vCWY?t=57",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/find-missing-number?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
               "practice_url": "https://leetcode.com/problems/missing-number/description/",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 42,
@@ -1234,10 +1246,12 @@
               "title": "Maximum Product Subarray in an Array",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/maximum-product-subarray-in-an-array/",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/hnswaLJvr6g",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/maximum-product-subarray-in-an-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/maximum-product-subarray-in-an-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/maximum-product-subarray/"
+              "practice_url": "https://leetcode.com/problems/maximum-product-subarray/",
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             }
           ]
         }
@@ -1651,10 +1665,12 @@
               "title": "Remove Outermost Parentheses",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/remove-outermost-parentheses",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=MLfAFCkzChU",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/remove-outermost-parentheses?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/remove-outermost-parentheses/"
+              "practice_url": "https://leetcode.com/problems/remove-outermost-parentheses/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Pepcoding"
             },
             {
               "id": 2863,
@@ -1662,10 +1678,12 @@
               "title": "Reverse words in a given string / Palindrome Check",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/reverse-words-in-a-string/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=RitppzIdMCo",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/reverse-every-word-in-a-string?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/reverse-every-word-in-a-string?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/reverse-words-in-a-string/"
+              "practice_url": "https://leetcode.com/problems/reverse-words-in-a-string/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Apna College"
             },
             {
               "id": 394,
@@ -1673,10 +1691,12 @@
               "title": "Largest Odd Number in a String",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/largest-odd-number-in-a-string",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=svuPjFAUeDE",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/largest-odd-number-in-a-string?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/largest-odd-number-in-a-string?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/largest-odd-number-in-string/"
+              "practice_url": "https://leetcode.com/problems/largest-odd-number-in-string/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 395,
@@ -1684,10 +1704,12 @@
               "title": "Longest Common Prefix",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/longest-common-prefix",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=0sWShKIJoo4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/longest-common-prefix?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/longest-happy-prefix?tab=editorialhttps://takeuforward.org/plus/dsa/problems/longest-common-prefix?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/longest-common-prefix/"
+              "practice_url": "https://leetcode.com/problems/longest-common-prefix/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 393,
@@ -1695,10 +1717,12 @@
               "title": "Isomorphic String",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/isomorphic-string",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=7yF-U1hLEqQ",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/isomorphic-string?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/isomorphic-string?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/isomorphic-strings/"
+              "practice_url": "https://leetcode.com/problems/isomorphic-strings/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 398,
@@ -1706,10 +1730,12 @@
               "title": "Rotate String",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/check-if-one-string-is-rotation-of-another",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=XadAO0gKA80",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/rotate-string?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/rotate-string?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/rotate-string/"
+              "practice_url": "https://leetcode.com/problems/rotate-string/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Superposy"
             },
             {
               "id": 2809,
@@ -1717,10 +1743,12 @@
               "title": "Check if two strings are anagram of each other",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/check-if-two-strings-are-anagrams-of-each-other/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=9UtInBqnCgA",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/valid-anagram?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/valid-anagram?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/valid-anagram/#:~:text=Given%20two%20strings%20s%20and,the%20original%20letters%20exactly%20once.&text=Constraints%3A,.length%20%3C%3D%205%20*%2010"
+              "practice_url": "https://leetcode.com/problems/valid-anagram/#:~:text=Given%20two%20strings%20s%20and,the%20original%20letters%20exactly%20once.&text=Constraints%3A,.length%20%3C%3D%205%20*%2010",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             }
           ]
         },
@@ -1735,10 +1763,12 @@
               "title": "Sort Characters by Frequency",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/sort-characters-by-frequency",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=OXdXc9HTrIg",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/sort-characters-by-frequency?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/sort-characters-by-frequency?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/sort-characters-by-frequency/"
+              "practice_url": "https://leetcode.com/problems/sort-characters-by-frequency/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 674,
@@ -1746,10 +1776,12 @@
               "title": "Maximum Nesting Depth of the Parentheses",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/maximum-nesting-depth-of-parenthesis",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=FiQFJvCvWK4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/maximum-nesting-depth-of-the-parentheses?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/"
+              "practice_url": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 903,
@@ -1757,10 +1789,12 @@
               "title": "Roman to Integer",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/roman-numerals-to-integer",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=3jdxYj3DD98",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/roman-to-integer?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/roman-to-integer/"
+              "practice_url": "https://leetcode.com/problems/roman-to-integer/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 974,
@@ -1768,10 +1802,12 @@
               "title": "String to Integer (atoi)",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/recursive-implementation-of-atoi",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=qZoFJKyHQ98",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/string-to-integer-atoi?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/string-to-integer-atoi?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/string-to-integer-atoi/"
+              "practice_url": "https://leetcode.com/problems/string-to-integer-atoi/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Ayushi Sharma"
             },
             {
               "id": 2394,
@@ -1779,11 +1815,13 @@
               "title": "Count Number of Substrings",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/count-number-of-substrings",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=etI6HqWVa8U",
               "plus_problem_url": null,
               "plus_editorial_url": null,
               "practice_url": "https://www.geeksforgeeks.org/problems/count-substring/1",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 638,
@@ -1791,10 +1829,12 @@
               "title": "Longest Palindromic Substring",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=XYQecbcd6_c",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/longest-palindromic-substring?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/longest-palindromic-substring?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/longest-palindromic-substring/"
+              "practice_url": "https://leetcode.com/problems/longest-palindromic-substring/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 993,
@@ -1802,10 +1842,12 @@
               "title": "Sum of Beauty of All Substrings",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/sum-of-beauty-of-all-substring",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=ARLutVfhw2I",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/sum-of-beauty-of-all-substrings?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/sum-of-beauty-of-all-substrings/"
+              "practice_url": "https://leetcode.com/problems/sum-of-beauty-of-all-substrings/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Ayushi Sharma"
             },
             {
               "id": 984,
@@ -1813,10 +1855,12 @@
               "title": "Reverse every word in a string",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/reverse-words-in-a-string/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=RitppzIdMCo",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/reverse-every-word-in-a-string?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/reverse-every-word-in-a-string?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/reverse-words-in-a-string/"
+              "practice_url": "https://leetcode.com/problems/reverse-words-in-a-string/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Apna College"
             }
           ]
         }
@@ -2233,10 +2277,12 @@
               "title": "Recursive Implementation of atoi()",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/recursive-implementation-of-atoi",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=cXf7NKgT13s",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/string-to-integer-atoi?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/string-to-integer-atoi?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/string-to-integer-atoi/"
+              "practice_url": "https://leetcode.com/problems/string-to-integer-atoi/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "GeeksforGeeks"
             },
             {
               "id": 2855,
@@ -2255,10 +2301,12 @@
               "title": "Count Good Numbers",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/count-good-numbers",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=rYLRgdj0n4s",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-good-numbers?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/count-good-numbers/"
+              "practice_url": "https://leetcode.com/problems/count-good-numbers/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "codestorywithMIK"
             },
             {
               "id": 2858,
@@ -2266,10 +2314,12 @@
               "title": "Sort a stack using recursion",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/sort-a-stack",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=lDThYwMDNTU",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/sort-a-stack?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Programming Tutorials"
             },
             {
               "id": 901,
@@ -2277,10 +2327,12 @@
               "title": "Reverse a Stack",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/reverse-a-stack-using-recursion",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=8YXQ68oHjAs",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/reverse-a-stack?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Aditya Verma"
             }
           ]
         },
@@ -2295,10 +2347,12 @@
               "title": "Generate Binary Strings Without Consecutive 1s",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/generate-all-binary-strings",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=H0y0XhqeP0Y",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/generate-binary-strings-without-consecutive-1s?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "DSA with Abhi"
             },
             {
               "id": 876,
@@ -2306,10 +2360,12 @@
               "title": "Generate Parentheses",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/generate-parenthesis",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=s9fokUqJ76A",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/generate-parentheses?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/generate-parentheses?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/generate-parentheses/"
+              "practice_url": "https://leetcode.com/problems/generate-parentheses/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 878,
@@ -2339,10 +2395,12 @@
               "title": "Count all subsequences with sum K",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/count-all-subsequences-with-sum-k",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=eQCS_v3bw0Q",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-all-subsequences-with-sum-k?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-all-subsequences-with-sum-k?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 879,
@@ -2350,10 +2408,12 @@
               "title": "Check if there exists a subsequence with sum K",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/check-if-there-exists-a-subsequence-with-sum-k",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=fWX9xDmIzRI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-there-exists-a-subsequence-with-sum-k?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-there-exists-a-subsequence-with-sum-k?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 864,
@@ -2405,10 +2465,12 @@
               "title": "Combination Sum III",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/combination-sum-iii",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=J2hcPZRpbMk",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/combination-sum-iii?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/combination-sum-iii?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/combination-sum-iii/"
+              "practice_url": "https://leetcode.com/problems/combination-sum-iii/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Sai Anish Malla"
             },
             {
               "id": 875,
@@ -2416,10 +2478,12 @@
               "title": "Letter Combinations of a Phone Number",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/letter-combinations-of-a-phone-number",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=0snEunUacZY",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/letter-combinations-of-a-phone-number?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/letter-combinations-of-a-phone-number?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+              "practice_url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             }
           ]
         },
@@ -2445,10 +2509,12 @@
               "title": "Word Search",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/word-search-leetcode/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=pfiQ_PS1g8E",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/word-search?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/word-search?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/word-search/"
+              "practice_url": "https://leetcode.com/problems/word-search/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 870,
@@ -2478,10 +2544,12 @@
               "title": "Word Break",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=Sx9NNgInc3A",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/word-break?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/word-break?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 869,
@@ -2511,10 +2579,12 @@
               "title": "Expression Add Operators",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/expression-add-operators",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=S6OG5pGWxIw",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/expression-add-operators?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/expression-add-operators/"
+              "practice_url": "https://leetcode.com/problems/expression-add-operators/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Superposy"
             }
           ]
         }
@@ -2951,11 +3021,13 @@
               "title": "Next Smaller Element",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/next-smaller-element",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=lJLcqDsmYfg",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/next-smaller-element?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
               "practice_url": "https://www.geeksforgeeks.org/problems/immediate-smaller-element1142/1",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "CodeHelp - by Babbar"
             },
             {
               "id": 285,
@@ -2963,11 +3035,13 @@
               "title": "Number of Greater Elements to the Right",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/number-of-nges-to-the-right",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=Du881K7Jtk8",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/number-of-greater-elements-to-the-right?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
               "practice_url": "https://www.geeksforgeeks.org/problems/number-of-nges-to-the-right/1",
-              "practice_url_source": "manual"
+              "practice_url_source": "manual",
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 965,
@@ -3092,10 +3166,12 @@
               "title": "LRU Cache",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/program-for-least-recently-used-lru-page-replacement-algorithm",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/z9bJUPxzFOw",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/lru-cache?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/lru-cache?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 960,
@@ -3258,10 +3334,12 @@
               "title": "Minimum Window Subsequence",
               "difficulty": "Hard",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=PYEb5UFwz2M",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/minimum-window-subsequence?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/minimum-window-subsequence?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/minimum-window-subsequence/"
+              "practice_url": "https://leetcode.com/problems/minimum-window-subsequence/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Happy Coding"
             }
           ]
         }
@@ -3282,10 +3360,12 @@
               "title": "Heaps (Theory Video)",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/introduction-to-priority-queues-using-binary-heaps",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=HqPJF2L5h9U",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/heaps-theory?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/heaps-theory?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Abdul Bari"
             },
             {
               "id": 576,
@@ -3293,10 +3373,12 @@
               "title": "Implement Min Heap",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=NKJnHewiGdc",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/implement-min-heap?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/implement-min-heap?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "CodeHelp - by Babbar"
             },
             {
               "id": 571,
@@ -3304,10 +3386,12 @@
               "title": "Check if an array represents a min heap",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/check-if-an-array-represents-a-min-heap",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=zdfwqP7Kzbc",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-an-array-represents-a-min-heap-?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-an-array-represents-a-min-heap-?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Mathematics"
             },
             {
               "id": 572,
@@ -3315,10 +3399,12 @@
               "title": "Convert Min Heap to Max Heap",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=VHdKsoRft8U",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/convert-min-heap-to-max-heap?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/convert-min-heap-to-max-heap?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Code and Debug"
             }
           ]
         },
@@ -3333,10 +3419,12 @@
               "title": "K-th Largest element in an array",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/kth-largest-smallest-element-in-an-array/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=XEmy13g1Qxc",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/k-th-largest-element-in-an-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 2840,
@@ -3344,10 +3432,12 @@
               "title": "Kth smallest element in an array [use priority queue]",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/kth-largest-smallest-element-in-an-array/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=hGK_5n81drs",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kth-smallest-element-in-an-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kth-smallest-element-in-an-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Back To Back SWE"
             },
             {
               "id": 2409,
@@ -3355,10 +3445,12 @@
               "title": "Sort K sorted array",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/sort-k-sorted-array",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=dYfM6J1y0mU",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Aditya Verma"
             },
             {
               "id": 569,
@@ -3366,10 +3458,12 @@
               "title": "Merge K sorted Lists",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/merge-m-sorted-lists",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=q5a5OiGbT6Q",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/merge-k-sorted-lists?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/merge-k-sorted-lists/"
+              "practice_url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 898,
@@ -3377,10 +3471,12 @@
               "title": "Replace Elements by Their Rank",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/replace-elements-by-its-rank-in-the-array/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=f1nZp5Mr3XE",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/replace-elements-by-their-rank?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Techdose"
             },
             {
               "id": 1008,
@@ -3388,10 +3484,12 @@
               "title": "Task Scheduler",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/task-scheduler",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=s8p8ukTyA2I",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/task-scheduler?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/task-scheduler/"
+              "practice_url": "https://leetcode.com/problems/task-scheduler/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 556,
@@ -3399,10 +3497,12 @@
               "title": "Hand of Straights",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/hands-of-straights",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=amnrMCVd2YI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/hand-of-straights?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/hand-of-straights/"
+              "practice_url": "https://leetcode.com/problems/hand-of-straights/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             }
           ]
         },
@@ -3417,10 +3517,12 @@
               "title": "Design Twitter",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/design-twitter",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=pNichitDD2E",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/design-twitter?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/design-twitter/"
+              "practice_url": "https://leetcode.com/problems/design-twitter/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 755,
@@ -3428,10 +3530,12 @@
               "title": "Minimum Cost to Connect Sticks",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/minimum-cost-to-connect-sticks",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=_k_c9nqzKN0",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/minimum-cost-to-connect-sticks?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/minimum-cost-to-connect-sticks?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Aditya Verma"
             },
             {
               "id": 2838,
@@ -3439,10 +3543,12 @@
               "title": "Kth largest element in a stream of running integers",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/kth-largest-element-in-a-stream-of-running-integers",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=hOjcdrqMoQ8",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kth-largest-element-in-a-stream-of-running-integers?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kth-largest-element-in-a-stream-of-running-integers?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/#:~:text=Implement%20KthLargest%20class%3A,largest%20element%20in%20the%20stream."
+              "practice_url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/#:~:text=Implement%20KthLargest%20class%3A,largest%20element%20in%20the%20stream.",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 568,
@@ -3450,10 +3556,12 @@
               "title": "Maximum Sum Combination",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/maximum-sum-combination",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=kkVwV_i4AHI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/maximum-sum-combination?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "lilies-sun-done"
             },
             {
               "id": 566,
@@ -3461,10 +3569,12 @@
               "title": "Find Median from Data Stream",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/find-median-from-data-stream",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=itmhHWaHupI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/find-median-from-data-stream?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/find-median-from-data-stream/"
+              "practice_url": "https://leetcode.com/problems/find-median-from-data-stream/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 1018,
@@ -3472,10 +3582,12 @@
               "title": "Top K Frequent Elements",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/top-k-frequent-elements",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=YPTqKIgVk-k",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/top-k-frequent-elements?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": "https://leetcode.com/problems/top-k-frequent-elements/"
+              "practice_url": "https://leetcode.com/problems/top-k-frequent-elements/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             }
           ]
         }
@@ -3624,10 +3736,12 @@
               "title": "Program for Least Recently Used (LRU) Page Replacement Algorithm",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/program-for-least-recently-used-lru-page-replacement-algorithm",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=dYIoWkCvd6A",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/lru-cache?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/lru-cache?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Gate Smashers"
             },
             {
               "id": 546,
@@ -4148,10 +4262,12 @@
               "title": "Find Min/Max in BST",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/find-minmax-in-a-bst",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=Ut90klNN264",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "mycodeschool"
             }
           ]
         },
@@ -4355,10 +4471,12 @@
               "title": "Connected Components",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/connected-components",
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/lea-Wl_uWXY",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/connected-components?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/connected-components?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 529,
@@ -4406,10 +4524,12 @@
               "title": "Connected Components Problem in Matrix",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/connected-components",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=pV2kpPD66nE",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/connected-components?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/connected-components?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 536,
@@ -4428,10 +4548,12 @@
               "title": "Flood fill algorithm",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://youtu.be/C-2_uSRli8o",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/flood-fill-algorithm?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/flood-fill-algorithm?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/flood-fill/"
+              "practice_url": "https://leetcode.com/problems/flood-fill/",
+              "youtube_url_source": "striver_codolio",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 2817,
@@ -4717,10 +4839,12 @@
               "title": "Network Delay Time",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/network-delay-time",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=EaphyqKU4PQ",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/network-delay-time?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/network-delay-time?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/network-delay-time/"
+              "practice_url": "https://leetcode.com/problems/network-delay-time/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             },
             {
               "id": 524,
@@ -4889,10 +5013,12 @@
               "title": "Swim in Rising Water",
               "difficulty": "Medium",
               "article_url": "https://takeuforward.org/data-structure/swim-in-rising-water",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=amvrKlMLuGY",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/swim-in-rising-water?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/swim-in-rising-water?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/swim-in-rising-water/"
+              "practice_url": "https://leetcode.com/problems/swim-in-rising-water/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCode"
             }
           ]
         },
@@ -5648,10 +5774,12 @@
               "title": "Trie Implementation and Advanced Operations",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/implement-trie-ii/",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=K5pcpkEMCN0",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/trie-implementation-and-advanced-operations?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/trie-implementation-and-advanced-operations?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "striver_curated",
+              "youtube_channel": "take U forward"
             },
             {
               "id": 1023,
@@ -5727,10 +5855,12 @@
               "title": "Minimum number of bracket reversals to make an expression balanced",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/minimum-number-of-bracket-reversals-needed-to-make-an-expression-balanced",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=UizI7R6ND9Q",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/minimum-number-of-bracket-reversals-to-make-an-expression-balanced?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/minimum-number-of-bracket-reversals-to-make-an-expression-balanced?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"
+              "practice_url": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 982,
@@ -5738,10 +5868,12 @@
               "title": "Count and say",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/count-and-say",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=5uJitfSM3vk",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-and-say?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-and-say?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/count-and-say/"
+              "practice_url": "https://leetcode.com/problems/count-and-say/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "codestorywithMIK"
             },
             {
               "id": 2399,
@@ -5749,10 +5881,12 @@
               "title": "Hashing In Strings | Theory",
               "difficulty": "Easy",
               "article_url": "https://takeuforward.org/data-structure/hashing-in-strings",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=JEOj8U54Cek",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Apna College"
             },
             {
               "id": 979,
@@ -5760,10 +5894,12 @@
               "title": "Rabin Karp Algorithm",
               "difficulty": "Hard",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=qQ8vS2btsxI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/rabin-karp-algorithm?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/rabin-karp-algorithm?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/repeated-string-match/discuss/416144/Rabin-Karp-algorithm-C%2B%2B-implementation"
+              "practice_url": "https://leetcode.com/problems/repeated-string-match/discuss/416144/Rabin-Karp-algorithm-C%2B%2B-implementation",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Abdul Bari"
             },
             {
               "id": 981,
@@ -5771,10 +5907,12 @@
               "title": "Z function",
               "difficulty": "Hard",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=Y3QvbgdB3uU",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NPTEL"
             },
             {
               "id": 977,
@@ -5782,10 +5920,12 @@
               "title": "KMP Algorithm or LPS array",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/kmp-algorithm-or-lps-array",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=V5-7GzOfADQ",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/kmp-algorithm-or-lps-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/kmp-algorithm-or-lps-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/implement-strstr/"
+              "practice_url": "https://leetcode.com/problems/implement-strstr/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Abdul Bari"
             },
             {
               "id": 980,
@@ -5793,10 +5933,12 @@
               "title": "Shortest Palindrome",
               "difficulty": "Hard",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=niOT-FK1RH8",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": null,
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "NeetCodeIO"
             },
             {
               "id": 978,
@@ -5804,10 +5946,12 @@
               "title": "Longest happy prefix",
               "difficulty": "Hard",
               "article_url": "https://takeuforward.org/data-structure/longest-happy-prefix",
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=HHrROUH48_s",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/longest-happy-prefix?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/longest-happy-prefix?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/longest-happy-prefix/"
+              "practice_url": "https://leetcode.com/problems/longest-happy-prefix/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "Happy Coding"
             },
             {
               "id": 231,
@@ -5815,10 +5959,12 @@
               "title": "Count Palindromic Subsequences",
               "difficulty": "Medium",
               "article_url": null,
-              "youtube_url": null,
+              "youtube_url": "https://www.youtube.com/watch?v=vK-fDfX9gNs",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-palindromic-subsequences?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-palindromic-subsequences?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/palindromic-substrings/"
+              "practice_url": "https://leetcode.com/problems/palindromic-substrings/",
+              "youtube_url_source": "youtube_curated",
+              "youtube_channel": "happygirlzt"
             }
           ]
         }

@@ -43,15 +43,15 @@
 **Description:** Audit all 73 problems in `problems.json` currently missing `youtube_url`. First harvest verified YouTube links from `_codolio_sheet.json` using normalized/fuzzy title matching, then search Striver's official TakeUForward A2Z YouTube playlists (and relevant YouTube tutorials where no Striver video exists) to populate the remaining problems. Validate every URL and record provenance.
 
 **Acceptance criteria:**
-- [ ] All matchable missing problems in `problems.json` populated with valid Striver (or best relevant YouTube) video URLs
-- [ ] Every `youtube_url` passes strict `http(s)` YouTube URL validation (`youtube.com` / `youtu.be`)
-- [ ] Enrichment script is repeatable and idempotent (`enrich_youtube_urls.py`)
-- [ ] `problems.html` regenerated with updated YouTube links
+- [x] All matchable missing problems in `problems.json` populated with valid Striver (or best relevant YouTube) video URLs (73/73 added -> 474/474 = 100% coverage)
+- [x] Every `youtube_url` passes strict `http(s)` YouTube URL validation (`youtube.com` / `youtu.be`) and live YouTube oEmbed verification (HTTP 200 + title match)
+- [x] Enrichment script is repeatable and idempotent (`enrich_youtube_urls.py`)
+- [x] `problems.html` regenerated with updated YouTube links
 
 **Verification:**
-- [ ] Tests pass: `python -m unittest discover -s tests` and YouTube URL audit script confirms valid URLs & coverage stats
-- [ ] Build succeeds: `python generate_html.py`
-- [ ] Manual check: Spot-check newly added YouTube links across Steps 1, 5, 7, and later steps
+- [x] Tests pass: `python -m unittest discover -s tests` and YouTube URL audit script confirms valid URLs & 474/474 coverage
+- [x] Build succeeds: `python generate_html.py`
+- [x] Manual check: Cross-verified every single video title & channel via YouTube oEmbed API (rejected and replaced 6 broken/mismatched links)
 
 **Dependencies:** Task 1
 
