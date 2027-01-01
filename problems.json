@@ -526,7 +526,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=yVdKa8dnKiE&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9",
               "plus_problem_url": null,
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursion-theory?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/print-gfg-n-times/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 2405,
@@ -537,7 +538,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=un6PLygfXrA&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=2",
               "plus_problem_url": null,
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/recursion-theory?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.naukri.com/code360/problems/-print-n-times_8380707",
+              "practice_url_source": "manual"
             },
             {
               "id": 850,
@@ -548,7 +550,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=un6PLygfXrA&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=2",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/print-1-to-n-using-recursion?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/print-1-to-n-using-recursion?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/print-1-to-n-without-using-loops3621/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 852,
@@ -559,7 +562,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=un6PLygfXrA&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=2",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/print-n-to-1-using-recursion?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/print-n-to-1-using-recursion?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/print-n-to-1-without-loop/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 386,
@@ -570,7 +574,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=69ZCDFy-OUo&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=3",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/sum-of-first-n-numbers?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/sum-of-first-n-numbers?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.naukri.com/code360/problems/sum-of-first-n-numbers_8876068",
+              "practice_url_source": "manual"
             },
             {
               "id": 371,
@@ -581,7 +586,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=69ZCDFy-OUo&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=3",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/factorial-of-a-given-number-i?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/factorial-of-a-given-number?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/factorial5739/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 342,
@@ -592,7 +598,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=twuC1F6gLI8&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/reverse-an-array?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/reverse-an-array?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/reverse-an-array/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 378,
@@ -2376,7 +2383,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=b7AYbpM5YrE&list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma&index=67",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/power-set?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/power-set?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/subsets/",
+              "practice_url_source": "manual"
             },
             {
               "id": 2400,
@@ -2387,7 +2395,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=eQCS_v3bw0Q&list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9&index=7",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": "https://youtu.be/eQCS_v3bw0Q?si=9UASiFBHBkwfoMHh",
+              "practice_url_source": "manual"
             },
             {
               "id": 880,
@@ -2398,9 +2407,10 @@
               "youtube_url": "https://www.youtube.com/watch?v=eQCS_v3bw0Q",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-all-subsequences-with-sum-k?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-all-subsequences-with-sum-k?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null,
+              "practice_url": "https://www.naukri.com/code360/problems/count-of-subsequences-with-given-sum_22685881?leftPanelTabValue=SUBMISSION",
               "youtube_url_source": "striver_curated",
-              "youtube_channel": "take U forward"
+              "youtube_channel": "take U forward",
+              "practice_url_source": "manual"
             },
             {
               "id": 879,
@@ -2411,9 +2421,10 @@
               "youtube_url": "https://www.youtube.com/watch?v=fWX9xDmIzRI",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-there-exists-a-subsequence-with-sum-k?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-there-exists-a-subsequence-with-sum-k?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null,
+              "practice_url": "https://www.geeksforgeeks.org/problems/check-if-there-exists-a-subsequence-with-sum-k/1",
               "youtube_url_source": "striver_codolio",
-              "youtube_channel": "take U forward"
+              "youtube_channel": "take U forward",
+              "practice_url_source": "manual"
             },
             {
               "id": 864,
@@ -2446,7 +2457,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=rYkfBRtMJr8&list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma&index=52",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/subsets-i?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/subsets-i?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/subsets/description/",
+              "practice_url_source": "manual"
             },
             {
               "id": 868,
@@ -2501,7 +2513,8 @@
               "youtube_url": "https://youtu.be/_H8V5hJUGd0",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/palindrome-partitioning?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/palindrome-partitioning?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/palindrome-partitioning/",
+              "practice_url_source": "manual"
             },
             {
               "id": 874,
@@ -2536,7 +2549,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=bLGZhJlt4y0&list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma&index=60",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/rat-in-a-maze?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/rat-in-a-maze?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 4,
@@ -2547,9 +2561,10 @@
               "youtube_url": "https://www.youtube.com/watch?v=Sx9NNgInc3A",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/word-break?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/word-break?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null,
+              "practice_url": "https://leetcode.com/problems/word-break/description/",
               "youtube_url_source": "youtube_curated",
-              "youtube_channel": "NeetCode"
+              "youtube_channel": "NeetCode",
+              "practice_url_source": "manual"
             },
             {
               "id": 869,
@@ -2560,7 +2575,8 @@
               "youtube_url": "https://www.youtube.com/watch?v=wuVwUK25Rfc&list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma&index=59",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/m-coloring-problem?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/m-coloring-problem?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 873,
@@ -2608,7 +2624,8 @@
               "youtube_url": "https://youtu.be/qQd-ViW7bfk?si=QtdNaRhHmZb08Mr8",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/introduction-to-bits-and-tricks?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/introduction-to-bits-and-tricks?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.youtube.com/watch?v=qQd-ViW7bfk&list=PLgUwDviBIf0rnqh8QsJaHyIX7KUiaPUv7&index=1",
+              "practice_url_source": "manual"
             },
             {
               "id": 177,
@@ -2619,7 +2636,8 @@
               "youtube_url": "https://youtu.be/nttpF8kwgd4?si=x9o8PsYaA2XVZ9rV",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-the-i-th-bit-is-set-or-not?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-the-i-th-bit-is-set-or-not?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/check-whether-k-th-bit-is-set-or-not-1587115620/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 171,
@@ -2630,7 +2648,8 @@
               "youtube_url": "https://youtu.be/nttpF8kwgd4?si=x9o8PsYaA2XVZ9rV",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/check-if-a-number-is-odd-or-not?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/check-if-a-number-is-odd-or-not?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/odd-or-even3618/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 172,
@@ -2652,7 +2671,8 @@
               "youtube_url": "https://youtu.be/nttpF8kwgd4?si=x9o8PsYaA2XVZ9rV",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/count-the-number-of-set-bits?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/count-the-number-of-set-bits?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/number-of-1-bits/",
+              "practice_url_source": "manual"
             },
             {
               "id": 2410,
@@ -2663,7 +2683,8 @@
               "youtube_url": "https://youtu.be/nttpF8kwgd4?si=x9o8PsYaA2XVZ9rV",
               "plus_problem_url": null,
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/set-the-rightmost-unset-bit4436/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 1005,
@@ -2674,7 +2695,8 @@
               "youtube_url": "https://youtu.be/nttpF8kwgd4?si=x9o8PsYaA2XVZ9rV",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/swap-two-numbers?source=strivers-a2z-dsa-track",
               "plus_editorial_url": null,
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/swap-the-numbers/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 140,
@@ -2736,7 +2758,8 @@
               "youtube_url": "https://youtu.be/WqGb7159h7Q?si=uGUEbNUUaIN_6Vvr",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/xor-of-numbers-in-a-given-range?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/xor-of-numbers-in-a-given-range?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.geeksforgeeks.org/problems/find-xor-of-numbers-from-l-to-r/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 145,
@@ -2747,7 +2770,8 @@
               "youtube_url": "https://youtu.be/UA5JnV1J2sI?si=VFBRJyb3boZvx_r1",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/single-number---iii?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/single-number---iii?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://leetcode.com/problems/single-number-iii/",
+              "practice_url_source": "manual"
             }
           ]
         },
@@ -3798,7 +3822,8 @@
               "youtube_url": "https://youtu.be/_ANrF3FJm7I",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/introduction-?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/introduction-?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.youtube.com/watch?v=_ANrF3FJm7I&list=PLgUwDviBIf0q8Hkd7bK2Bpryj2xVJk8Vk&index=2",
+              "practice_url_source": "manual"
             },
             {
               "id": 2864,
@@ -3809,7 +3834,8 @@
               "youtube_url": "https://youtu.be/hyLyW7rP24I",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/introduction-?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/introduction-?source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "http://geeksforgeeks.org/problems/binary-tree-representation/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 136,
@@ -3820,7 +3846,8 @@
               "youtube_url": "https://youtu.be/ySp2epYvgTE",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/pre,-post,-inorder-in-one-traversal?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/pre,-post,-inorder-in-one-traversal?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.naukri.com/code360/problems/tree-traversal_981269?leftPanelTabValue=SUBMISSION",
+              "practice_url_source": "manual"
             },
             {
               "id": 137,
@@ -3919,7 +3946,8 @@
               "youtube_url": "https://youtu.be/ySp2epYvgTE",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/pre,-post,-inorder-in-one-traversal?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/pre,-post,-inorder-in-one-traversal?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": null
+              "practice_url": "https://www.naukri.com/code360/problems/tree-traversal_981269?leftPanelTabValue=SUBMISSION",
+              "practice_url_source": "manual"
             }
           ]
         },
@@ -4003,7 +4031,8 @@
               "youtube_url": "https://youtu.be/0ca1nvR0be4",
               "plus_problem_url": "https://takeuforward.org/plus/dsa/problems/boundary-traversal?source=strivers-a2z-dsa-track",
               "plus_editorial_url": "https://takeuforward.org/plus/dsa/problems/boundary-traversal?tab=editorial&source=strivers-a2z-dsa-track",
-              "practice_url": "https://leetcode.com/problems/boundary-of-binary-tree/"
+              "practice_url": "https://www.geeksforgeeks.org/problems/boundary-traversal-of-binary-tree/1",
+              "practice_url_source": "manual"
             },
             {
               "id": 125,
